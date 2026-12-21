@@ -133,6 +133,7 @@ class MainActivity : ComponentActivity() {
                 devices = gateway,
                 ovens = gateway,
                 mechanics = gateway,
+                carControls = gateway,
                 windows = gateway,
                 reader = gateway,
                 devTools = remember { DevTools(gateway) },

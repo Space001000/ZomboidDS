@@ -37,6 +37,8 @@ import dev.zomboidds.companion.domain.DrawerFit
 import dev.zomboidds.companion.domain.DeviceWhere
 import dev.zomboidds.companion.domain.DeviceControl
 import dev.zomboidds.companion.domain.DeviceBattery
+import dev.zomboidds.companion.domain.CarControl
+import dev.zomboidds.companion.domain.CarControlsState
 import dev.zomboidds.companion.domain.OvenControl
 import dev.zomboidds.companion.domain.withDegrees
 import org.junit.Assert.assertEquals
@@ -567,6 +569,39 @@ class ProtocolV1Test {
         assertNull(radio.media)
         assertEquals(3, radio.drawer[0].items[0].count)
         assertEquals(DrawerFit.HEADPHONES, radio.drawer[0].items[1].fits)
+    }
+
+    private fun carControlsFixture(name: String) =
+        ProtocolV1.carControlsState((ProtocolV1.decode(fixture(name)) as ProtocolV1.ServerMessage.Reply).data)
+
+    @Test
+    fun `the AC or lightbar button opens its card`() {
+        assertEquals(GameEvent.ShowCarControls,
+            (ProtocolV1.decode(fixture("show_car_controls.json")) as ProtocolV1.ServerMessage.Event).event)
+    }
+
+    @Test
+    fun `the AC without a key, set to cold`() {
+        val ac = carControlsFixture("car_controls_climate.json") as CarControlsState.Climate
+        assertFalse(ac.on || ac.powered)
+        assertEquals(-15, ac.temperature)
+        assertEquals(300f, ac.dial.markFor(ac.temperature)!!.angle)
+        assertEquals(listOf(-25, -15, -8, 0, 8, 15, 25), ac.dial.byValue.map { it.value })
+        assertTrue(ac.info!!.startsWith("Start the vehicle") && ac.warning!!.startsWith("Open vehicle windows"))
+    }
+
+    @Test
+    fun `the lightbar's sirens and lights`() {
+        val bar = carControlsFixture("car_controls_lightbar.json") as CarControlsState.Lightbar
+        assertEquals(listOf("Standby", "Yelp", "Wail", "Alarm"), bar.sirens)
+        assertEquals(listOf(0, 1, 2, 3), bar.lightModes)
+        assertEquals(1 to 2, bar.siren to bar.lights)
+        assertEquals("""{"control":"siren","value":3}""", ProtocolV1.carControlsSetRequest(CarControl.Siren(3)).args.toString())
+    }
+
+    @Test
+    fun `out of the vehicle the car's controls are gone`() {
+        assertEquals(CarControlsState.Gone, ProtocolV1.carControlsState(kotlinx.serialization.json.Json.parseToJsonElement("""{"gone":true}""")))
     }
 
     private fun ovenFixture(name: String) =

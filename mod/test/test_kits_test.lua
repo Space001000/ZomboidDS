@@ -237,7 +237,7 @@ check(car.ids.GasTank.amount == 0 and car.ids.Battery.charge == 0 and inventory:
   and inventory:find("Base.CarBattery1").charge == 1, "nothing in the tank or battery; a full can and a charged battery on you")
 local truck, trailer = give("vehicle_tow")
 check(truck.name == "Base.PickUpTruck" and trailer.name == "Base.Trailer" and trailer.square.x == truck.square.x
-  and trailer.square.y == truck.square.y + 5, "a trailer right behind the pickup")
+  and trailer.square.y == truck.square.y + 4, "a trailer right behind the pickup, close enough to attach")
 player.riding = {}
 local sat, reason = B42.commands.dev_kit(player, { kit = "vehicle" })
 check(not sat and string.find(reason, "Get out", 1, true) and #removed == 1, "not while you sit in one")

@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "type": "command_result",
+ "seq": 96,
+ "data": {
+  "id": "52",
+  "ok": true,
+  "data": {
+   "kind": "lightbar",
+   "name": "Light controller",
+   "icon": "vehicle_lightbar",
+   "siren": 1,
+   "lights": 2,
+   "sirens": [ "STANDBY", "YELP", "WAIL", "ALARM" ],
+   "dial": {
+    "marks": [
+     { "angle": 30, "value": 2 },
+     { "angle": 90, "value": 3 },
+     { "angle": 270, "value": 0 },
+     { "angle": 330, "value": 1 }
+    ]
+   }
+  }
+ }
+}

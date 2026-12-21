@@ -240,6 +240,10 @@ Everything the bottom screen can do is listed under
   number on its ring, or use **‹ ›** to step one mark; **Turn on** / **Turn off** and **°F / °C** are in
   the panel too. On the right is what's inside, with its cooking bars (**Open ›** shows it on the
   Inventory tab). An oven's timer only rings when it runs out; a microwave turns itself off.
+- **AC/Heater and lightbar**: these buttons on the **Vehicle** tab open a card on the bottom screen. Turn
+  the AC's dial from cold (blue) to hot (red) and tap **Turn on**; it needs the engine running or the
+  key in, and open windows work against it. In a police car, fire truck or ranger's car, **Lightbar** has
+  buttons for the siren and the lights.
 - **Newspapers, magazines and flyers**: when you finish reading one, its printed page opens on the
   bottom screen (drag to move, pinch to zoom). **Text** switches to an easy-to-read text version. A
   flyer for a place has **Show on map**, which marks it on your map.

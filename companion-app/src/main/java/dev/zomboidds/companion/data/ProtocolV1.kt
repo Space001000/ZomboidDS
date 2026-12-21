@@ -69,6 +69,9 @@ import dev.zomboidds.companion.domain.MenuPill
 import dev.zomboidds.companion.domain.Moodle
 import dev.zomboidds.companion.domain.MoodleTone
 import dev.zomboidds.companion.domain.Moodles
+import dev.zomboidds.companion.domain.CarControl
+import dev.zomboidds.companion.domain.CarControlsState
+import dev.zomboidds.companion.domain.calmCase
 import dev.zomboidds.companion.domain.OvenControl
 import dev.zomboidds.companion.domain.OvenState
 import dev.zomboidds.companion.domain.PageLayout
@@ -500,6 +503,7 @@ object ProtocolV1 {
                 "garment" if dto.item != null -> ServerMessage.Event(GameEvent.ShowGarment(dto.item))
                 "device" -> ServerMessage.Event(GameEvent.ShowDevice)
                 "oven" -> ServerMessage.Event(GameEvent.ShowOven)
+                "car_controls" -> ServerMessage.Event(GameEvent.ShowCarControls)
                 "mechanics" -> ServerMessage.Event(GameEvent.ShowMechanics)
                 "question" if dto.id != null -> ServerMessage.Event(GameEvent.ShowQuestion(dto.id))
                 "info" -> ServerMessage.Event(GameEvent.ShowInfo)
@@ -963,6 +967,52 @@ object ProtocolV1 {
             temperatureDial = knob(dto.temperatureDial),
             timerDial = knob(dto.timerDial),
         )
+    }
+
+    fun carControlsStateRequest() = Request("car_controls_state", buildJsonObject { })
+
+    fun carControlsCloseRequest() = Request("car_controls_close", buildJsonObject { })
+
+    fun carControlsSetRequest(control: CarControl) = Request("car_controls_set", buildJsonObject {
+        when (control) {
+            is CarControl.Temperature -> { put("control", "temperature"); put("value", control.value) }
+            CarControl.Toggle -> put("control", "toggle")
+            is CarControl.Siren -> { put("control", "siren"); put("value", control.mode) }
+            is CarControl.Lights -> { put("control", "lights"); put("value", control.mode) }
+        }
+    })
+
+    @Serializable
+    private data class CarControlsDto(
+        val gone: Boolean = false,
+        val kind: String? = null,
+        val name: String = "",
+        val icon: String? = null,
+        val on: Boolean = false,
+        val powered: Boolean = false,
+        val temperature: Float = 0f,
+        val info: String? = null,
+        val warning: String? = null,
+        val knob: String? = null,
+        val dial: KnobDto? = null,
+        val siren: Float = 0f,
+        val lights: Float = 0f,
+        val sirens: List<String> = emptyList(),
+    )
+
+    /** The `data` of a `car_controls_state` reply. Throws [IllegalArgumentException] if it isn't one. */
+    fun carControlsState(data: JsonElement?): CarControlsState {
+        requireNotNull(data) { "the game sent no controls" }
+        val dto = json.decodeFromJsonElement<CarControlsDto>(lenient(data))
+        val dial = knob(dto.dial)
+        return when {
+            dto.gone -> CarControlsState.Gone
+            dto.kind == "climate" -> CarControlsState.Climate(dto.on, dto.powered, dto.temperature.roundToInt(), dto.icon,
+                dto.knob, dial, dto.info, dto.warning)
+            dto.kind == "lightbar" -> CarControlsState.Lightbar(dto.name.ifEmpty { "Lightbar" }, dto.icon, dto.siren.roundToInt(),
+                dto.lights.roundToInt(), dto.sirens.map(::calmCase), dial.byValue.map { it.value })
+            else -> throw IllegalArgumentException("unknown controls ${dto.kind}")
+        }
     }
 
     fun mechanicsStateRequest() = Request("mechanics_state", buildJsonObject { })

@@ -10,7 +10,7 @@ import kotlinx.serialization.json.JsonObject
  * The app's view of the game. The UI only talks to this interface; how the data gets here
  * (WebSocket to the mod, fake data for previews, ...) is an implementation detail.
  */
-interface GameGateway : ItemActions, GameControls, Crafting, Building, Tailoring, Devices, Ovens, Mechanics, GameWindows, PrintMediaReader {
+interface GameGateway : ItemActions, GameControls, Crafting, Building, Tailoring, Devices, Ovens, Mechanics, CarControls, GameWindows, PrintMediaReader {
     val state: StateFlow<GameState>
     val connection: StateFlow<ConnectionStatus>
 
@@ -84,6 +84,9 @@ sealed interface GameEvent {
 
     /** Vehicle Mechanics on a car: show its parts (see [Mechanics]). */
     data object ShowMechanics : GameEvent
+
+    /** AC/Heater or the lightbar on a vehicle's dashboard: show its card (see [CarControls]). */
+    data object ShowCarControls : GameEvent
 
     /** One of the game's yes/no questions: show it as a card (read it with [GameWindows.question]). */
     data class ShowQuestion(val id: Long) : GameEvent

@@ -20,6 +20,7 @@ local Tailoring = require("ZomboidDS/Adapters/B42/Tailoring")
 local Devices = require("ZomboidDS/Adapters/B42/Devices")
 local Ovens = require("ZomboidDS/Adapters/B42/Ovens")
 local Mechanics = require("ZomboidDS/Adapters/B42/Mechanics")
+local CarControls = require("ZomboidDS/Adapters/B42/CarControls")
 local Questions = require("ZomboidDS/Adapters/B42/Questions")
 local InfoWindows = require("ZomboidDS/Adapters/B42/InfoWindows")
 local Exercise = require("ZomboidDS/Adapters/B42/Exercise")
@@ -31,7 +32,7 @@ local try, round = Util.try, Util.round
 local B42 = {
     id = "b42",
     capabilities = { "player", "inventory", "vehicle", "cmd.equip", "cmd.wear", "cmd.unequip", "cmd.drop", "item_menu",
-                     "containers", "transfer", "time", "world_menu", "here", "select_container", "health", "moodles", "craft", "build", "tailor", "devices", "ovens", "mechanics", "questions", "info", "exercise", "print", "deck", "map", "character", "skills", "temperature", "item_details" },
+                     "containers", "transfer", "time", "world_menu", "here", "select_container", "health", "moodles", "craft", "build", "tailor", "devices", "ovens", "mechanics", "car_controls", "questions", "info", "exercise", "print", "deck", "map", "character", "skills", "temperature", "item_details" },
     dirtyEvents = {
         -- Not OnRefreshInventoryWindowContainers: it fires on every step, and walking doesn't change
         -- what you carry. Moves into the inventory are caught by dirtyChannels below.
@@ -252,9 +253,9 @@ B42.commands = {
 }
 
 -- Moving items between containers, crafting, building, tailoring and devices (see B42/Containers.lua,
--- B42/Crafting.lua, B42/Building.lua, B42/Tailoring.lua, B42/Devices.lua, B42/Ovens.lua, B42/Mechanics.lua, B42/Questions.lua,
+-- B42/Crafting.lua, B42/Building.lua, B42/Tailoring.lua, B42/Devices.lua, B42/Ovens.lua, B42/Mechanics.lua, B42/CarControls.lua, B42/Questions.lua,
 -- B42/InfoWindows.lua, B42/Exercise.lua, B42/PrintMedia.lua).
-for _, module in ipairs({ Containers, Crafting, Building, Tailoring, Devices, Ovens, Mechanics, Questions, InfoWindows, Exercise, PrintMedia }) do
+for _, module in ipairs({ Containers, Crafting, Building, Tailoring, Devices, Ovens, Mechanics, CarControls, Questions, InfoWindows, Exercise, PrintMedia }) do
     for name, command in pairs(module.commands) do
         B42.commands[name] = command
     end
@@ -400,6 +401,7 @@ function B42.redirectGameWindows(onShow, appThere)
     Devices.redirect(onShow)
     Ovens.redirect(onShow)
     Mechanics.redirect(onShow)
+    CarControls.redirect(onShow)
     guardDoorTaps()
     if ISButtonPrompt == nil or ISButtonPrompt.zomboidDSRedirect then
         return

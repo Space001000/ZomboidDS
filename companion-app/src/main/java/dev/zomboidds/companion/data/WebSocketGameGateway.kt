@@ -18,6 +18,8 @@ import dev.zomboidds.companion.domain.Garment
 import dev.zomboidds.companion.domain.InfoCard
 import dev.zomboidds.companion.domain.ItemCommand
 import dev.zomboidds.companion.domain.ItemMenuResult
+import dev.zomboidds.companion.domain.CarControl
+import dev.zomboidds.companion.domain.CarControlsState
 import dev.zomboidds.companion.domain.OvenControl
 import dev.zomboidds.companion.domain.OvenState
 import dev.zomboidds.companion.domain.PartDetails
@@ -192,6 +194,15 @@ class WebSocketGameGateway(
 
     override suspend fun closeOven() {
         send(ProtocolV1.ovenCloseRequest())
+    }
+
+    override suspend fun carControls(): Fetched<CarControlsState> =
+        fetched(send(ProtocolV1.carControlsStateRequest()), "The vehicle couldn't be read", ProtocolV1::carControlsState)
+
+    override suspend fun setCarControl(control: CarControl): CommandResult = send(ProtocolV1.carControlsSetRequest(control)).result
+
+    override suspend fun closeCarControls() {
+        send(ProtocolV1.carControlsCloseRequest())
     }
 
     override suspend fun mechanicsState(): Fetched<CarState> =

@@ -53,6 +53,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,7 +75,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.atan2
 
 private val DialSize = 148.dp
-private val KnobSize = 103.dp // the game's knob (125 px) on its dial (180 px)
+private const val KNOB_SHARE = 125f / 180f // the game's knob on its dial, px
 
 /** How long a value the player just set wins over what the game still reports. */
 private const val PENDING_MS = 1_500L
@@ -169,7 +170,7 @@ private fun OvenHeader(o: OvenState, iconUrl: (String) -> String, onToggle: () -
 }
 
 /** A value the player just set, shown until the game reports it (or a moment has passed). */
-private class Pending(val value: Int, val at: Long = SystemClock.uptimeMillis()) {
+internal class Pending(val value: Int, val at: Long = SystemClock.uptimeMillis()) {
     fun current(reported: Int): Int? = value.takeIf { it != reported && SystemClock.uptimeMillis() - at < PENDING_MS }
 }
 
@@ -243,20 +244,21 @@ private fun valueText(text: String) = buildAnnotatedString {
 
 /** One knob: the dial, and the value under it between ‹ and ›, which step one mark down or up. */
 @Composable
-private fun KnobColumn(
+internal fun KnobColumn(
     knob: Knob,
     dialArt: String?,
     shown: KnobMark?,
     iconUrl: (String) -> String,
     text: (KnobMark?) -> AnnotatedString,
+    size: Dp = DialSize,
     onSet: (KnobMark) -> Unit,
 ) {
     var dragging by remember { mutableStateOf<KnobMark?>(null) }
     val mark = dragging ?: shown
     val steps = knob.byValue
     val index = steps.indexOf(mark)
-    Column(Modifier.width(DialSize), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Dial(knob, dialArt, mark, iconUrl, onDrag = { dragging = it }, onSet = { set ->
+    Column(Modifier.width(size), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Dial(knob, dialArt, mark, iconUrl, size, onDrag = { dragging = it }, onSet = { set ->
             dragging = null
             if (set != shown) onSet(set)
         })
@@ -274,10 +276,10 @@ private fun KnobColumn(
  * there. [onDrag] reports the mark under the finger, [onSet] the one it ends on.
  */
 @Composable
-private fun Dial(knob: Knob, dialArt: String?, mark: KnobMark?, iconUrl: (String) -> String,
+private fun Dial(knob: Knob, dialArt: String?, mark: KnobMark?, iconUrl: (String) -> String, dialSize: Dp,
                  onDrag: (KnobMark) -> Unit, onSet: (KnobMark) -> Unit) {
     Box(
-        Modifier.size(DialSize)
+        Modifier.size(dialSize)
             .pointerInput(knob) { detectTapGestures { at -> knobMarkAt(knob, degreesAt(at, size))?.let(onSet) } }
             .pointerInput(knob) {
                 // The mark under the finger while it drags; where it ends is the setting.
@@ -295,7 +297,7 @@ private fun Dial(knob: Knob, dialArt: String?, mark: KnobMark?, iconUrl: (String
         knob.art?.let { AsyncImage(model = iconUrl(it), contentDescription = null, modifier = Modifier.fillMaxSize()) }
         if (dialArt != null && mark != null) {
             AsyncImage(model = iconUrl(dialArt), contentDescription = null,
-                modifier = Modifier.size(KnobSize).graphicsLayer { rotationZ = mark.angle })
+                modifier = Modifier.size(dialSize * KNOB_SHARE).graphicsLayer { rotationZ = mark.angle })
         }
     }
 }

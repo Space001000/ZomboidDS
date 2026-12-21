@@ -81,6 +81,7 @@ import dev.zomboidds.companion.domain.ItemActions
 import dev.zomboidds.companion.domain.ItemCommand
 import dev.zomboidds.companion.domain.ItemMenuResult
 import dev.zomboidds.companion.domain.Mechanics
+import dev.zomboidds.companion.domain.CarControls
 import dev.zomboidds.companion.domain.Ovens
 import dev.zomboidds.companion.domain.PlayerStatus
 import dev.zomboidds.companion.domain.PrintMediaReader
@@ -116,6 +117,7 @@ fun CompanionScreen(
     devices: Devices? = null,
     ovens: Ovens? = null,
     mechanics: Mechanics? = null,
+    carControls: CarControls? = null,
     windows: GameWindows? = null,
     reader: PrintMediaReader? = null,
     /** The development builds' tools (test kits); empty in a release build. */
@@ -149,7 +151,7 @@ fun CompanionScreen(
                 val inGame = connection == ConnectionStatus.Connected && state.session?.inGame == true
                 if (inGame) CompositionLocalProvider(LocalItemSizes provides inventoryDisplay.size.sizes()) {
                     InGame(state, iconUrl, actions, controls, inventoryDisplay, onInventoryDisplayChange, events, crafting,
-                        building, tailoring, devices, ovens, mechanics, windows, reader, devTools, craftMode, onCraftModeChange, statusMode, onStatusModeChange, deckCommands, onDeckCommandsChange,
+                        building, tailoring, devices, ovens, mechanics, carControls, windows, reader, devTools, craftMode, onCraftModeChange, statusMode, onStatusModeChange, deckCommands, onDeckCommandsChange,
                         pinnedCommands, onPinnedCommandsChange, emoteSettings, map, tabSettings)
                 } else {
                     // Outside a game is when setup matters: show what's left to do.
@@ -218,6 +220,7 @@ private fun InGame(
     devices: Devices?,
     ovens: Ovens?,
     mechanics: Mechanics?,
+    carControls: CarControls?,
     windows: GameWindows?,
     reader: PrintMediaReader?,
     devTools: DevTools?,
@@ -275,17 +278,11 @@ private fun InGame(
         map?.onPlacementChange(placement)
         if (placement == MapPlacement.OWN_TAB) choose(Tab.MAP) else if (tab == Tab.MAP) choose(Tab.HERE)
     }
-    var tabBeforeVehicle by rememberSaveable { mutableStateOf(Tab.INVENTORY) }
 
-    // Getting in switches to the dashboard (Here, titled Vehicle); getting out returns to where the player was.
+    // Getting in switches to the dashboard (Here, titled Vehicle); getting out stays there, now with the car's card.
     val inVehicle = driving != null
     LaunchedEffect(inVehicle) {
-        if (inVehicle && tab != Tab.HERE) {
-            tabBeforeVehicle = tab
-            tab = Tab.HERE
-        } else if (!inVehicle && tab == Tab.HERE) {
-            tab = tabBeforeVehicle
-        }
+        if (inVehicle) tab = Tab.HERE
     }
     val shown = if (tab in tabs) tab else Tab.INVENTORY
 
@@ -299,6 +296,9 @@ private fun InGame(
     var deviceShown by remember { mutableStateOf(false) }
     // An oven's Settings in the game: the oven panel, over whatever tab is open.
     var ovenShown by remember { mutableStateOf(false) }
+    // AC/Heater or the lightbar in the game: its card, over whatever tab is open.
+    var carControlsShown by remember { mutableStateOf(false) }
+    var carControlsOpened by remember { mutableIntStateOf(0) } // each time: one can replace the other
     // Vehicle Mechanics in the game: the car's parts, on Here, next to the car's own card.
     var mechanicsShown by remember { mutableStateOf(false) }
     var mechanicsOpened by remember { mutableIntStateOf(0) } // each time, so another car starts afresh
@@ -322,6 +322,10 @@ private fun InGame(
                 is GameEvent.ShowGarment -> garmentShown = event.itemId
                 GameEvent.ShowDevice -> deviceShown = true
                 GameEvent.ShowOven -> ovenShown = true
+                GameEvent.ShowCarControls -> {
+                    carControlsOpened++
+                    carControlsShown = true
+                }
                 GameEvent.ShowMechanics -> {
                     mechanicsOpened++
                     mechanicsShown = true
@@ -431,6 +435,9 @@ private fun InGame(
                             time = state.time, visible = shown == Tab.HERE,
                             onSpeed = { scope.launch { controls.setSpeed(it) } }, onClose = { mechanicsShown = false })
                     }
+                }
+                if (carControlsShown && carControls != null) {
+                    key(carControlsOpened) { CarControlsCard(carControls, iconUrl, onClose = { carControlsShown = false }) }
                 }
                 if (printShown && reader != null) {
                     key(printRead) { PrintPanel(reader, iconUrl, onClose = { printShown = false }) }

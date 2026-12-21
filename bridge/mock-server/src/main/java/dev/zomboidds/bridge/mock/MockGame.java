@@ -70,6 +70,7 @@ final class MockGame {
     /** The fake TVs and radios (console t, r, k, c open one, like the game's Device Options). */
     private final MockDevices devices = new MockDevices();
     private final MockOvens ovens = new MockOvens();
+    private final MockCarControls carControls = new MockCarControls();
     @SuppressWarnings("unchecked")
     private final MockMechanics mechanics = new MockMechanics((Map<String, Object>) fixtureData("mechanics_state.json").get("data"));
     private final MockGameWindows windows = new MockGameWindows();
@@ -196,6 +197,14 @@ final class MockGame {
                         if (ovens.open(key)) bridge.state().publish("show", Map.of("panel", "oven"));
                     });
                 }
+                case "j", "l" -> {
+                    String kind = cmd.equals("j") ? "climate" : "lightbar";
+                    gameThread.execute(() -> {
+                        driving = true;
+                        carControls.open(kind);
+                        bridge.state().publish("show", Map.of("panel", "car_controls"));
+                    });
+                }
                 case "e", "b" -> {
                     boolean picture = cmd.equals("e");
                     gameThread.execute(() -> openMechanics(picture));
@@ -245,6 +254,7 @@ final class MockGame {
                   o  oven's Settings         m  microwave's Settings
                   e  Vehicle Mechanics       b  the same, a car without a picture
                   a  stand at a car (Here)
+                  j  AC/Heater (each time another state)     l  lightbar
                   s  sleep question          x  delete question
                   g  generator info          p  plant info     f  campfire info
                   n  newspaper read          y  flyer read
@@ -511,6 +521,16 @@ final class MockGame {
             case "oven_control" -> ovens.control(command.args());
             case "oven_close" -> {
                 ovens.close();
+                yield null;
+            }
+            case "car_controls_state" -> {
+                if (!driving) carControls.close();
+                data[0] = carControls.state();
+                yield null;
+            }
+            case "car_controls_set" -> carControls.set(command.args());
+            case "car_controls_close" -> {
+                carControls.close();
                 yield null;
             }
             case "mechanics_state" -> {

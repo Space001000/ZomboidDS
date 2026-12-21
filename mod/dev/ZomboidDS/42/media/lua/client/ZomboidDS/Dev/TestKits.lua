@@ -473,11 +473,11 @@ kit("vehicle_tow", "Pickup and trailer", "A pickup ready to drive with a trailer
         if x == nil then
             error("No room for a pickup with a trailer within 45 steps; try a more open place", 0)
         end
-        -- Five squares apart, as the game's own test command puts them; behind is south or east.
+        -- Four squares apart: the hitches must be within a square of each other to attach. Behind is south or east.
         local bx, by = 0, 1
         if dir == IsoDirections.W then bx, by = 1, 0 end
         ready(place(player, pickup, x - 3 * bx, y - 3 * by, dir), 1, 1)
-        ready(place(player, trailer, x + 2 * bx, y + 2 * by, dir), 1, 1)
+        ready(place(player, trailer, x + bx, y + by, dir), 1, 1)
         return vehicleName(pickup) .. " and trailer: " .. whereabouts(player, x, y)
     end)
 
