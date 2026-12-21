@@ -11,7 +11,7 @@ data class Release(val version: String, val title: String, val date: String?, va
  * releasing, give it its final version (same as versionName), date and title.
  */
 val RELEASES = listOf(
-    Release("1.8.0", "Under the hood", null, listOf(
+    Release("1.8.0", "Under the hood", "21 Dec 2026", listOf(
         "**Vehicle Mechanics** opens on the bottom screen: the car with every part coloured by its condition, and a list beside it. Tap a part to install, uninstall or repair it, with what you need and your chances. You can use the other tabs while you work: tap Here to go back to the car.",
         "**Vehicles on Here:** stand next to a vehicle and Here shows a card for it: Vehicle Mechanics, Enter Vehicle, doors, hood and trunk, windows, fuel, trailers and more.",
         "**AC/Heater and lightbar** open on the bottom screen: a dial from cold to hot, and one tap for each siren and light mode.",
