@@ -29,7 +29,8 @@ screen, in the game's art:
   the controller.
 - **Tailor**: your clothes with their holes and patches (Craft ▾ → Tailor), and the Inspect view to
   patch them part by part.
-- **Vehicle**: while you drive, speed, engine and fuel with the car's controls.
+- **Vehicle**: while you drive, speed, engine and fuel with the car's controls. Next to a car, Vehicle
+  Mechanics to install, uninstall and repair its parts.
 
 <p align="center">
   <img src="docs/images/zomboidds-tv.jpg" width="320" alt="A TV's device options on the bottom screen: channels, volume and a tape playing, while the TV plays in the living room on the top screen">

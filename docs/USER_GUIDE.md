@@ -183,8 +183,8 @@ Everything the bottom screen can do is listed under
   - **Take all** and **Put all** move everything, so they ask first: tap once (the button turns red
     and asks), tap again within 3 seconds to do it. Take all puts things in the bag you have open in
     your half (your main inventory if none), same as Loot all.
-  - The two small buttons at the top right pick the layout (top and bottom, side by side, one at a
-    time) and switch between grid and list.
+  - **View** at the top right has the layout (top and bottom, side by side, one at a time), grid or
+    list, and the size of the items.
 - **Here**: what you can do where you stand (open a door, sit, drink, ...), as cards per object,
   updating by itself as you walk. Each object keeps its place; what you face goes on top after a
   second (outlined, "In front"), with the one before right under it. Disassemble and loose actions
@@ -193,6 +193,8 @@ Everything the bottom screen can do is listed under
   **In a vehicle** this tab becomes **Vehicle**: speed, engine and fuel, and the car's own menu (the
   one the controller's radial menu shows) as big buttons: start the engine, headlights, heater,
   horn, windows, doors, sleep, switch seat, get out, ...
+  **Next to a vehicle**, Here has a card for it: **Vehicle Mechanics**, Enter Vehicle, doors, hood and
+  trunk, windows, fuel, and Attach Trailer when the two hitches are close together.
 - **Deck**, your command deck: the speed buttons (pause, play, fast forward, wait), the time
   and your alarm (if you wear a watch), and the commands you choose. **Add or edit** lists
   them all: zoom in and out, search mode, flashlight, map, sit, auto-walk, drop bag and drop held
@@ -217,7 +219,8 @@ Everything the bottom screen can do is listed under
 - **Craft**: the recipes, by default only the ones you can make now with what's in reach
   (your bags and the containers around you); categories along the top. Tap one to see what it needs
   (✓ have, ✗ missing), what it makes and how long it takes, then **Craft** (− / + for several). Your
-  character fetches the ingredients and does it.
+  character fetches the ingredients and does it. **Unlocked** shows only the recipes you have the
+  skills for, also without the materials (in Build too).
 - **Build**: tap the arrow on **Craft ▾** and pick Build for the build menu (Craft ▾ switches
   back). Things that come in versions (Wood Chair Shoddy, Poor, Good) are one tile; pick the version
   in its panel. **Place** brings up the placement cursor on the top screen: the d-pad moves it, LB/RB
@@ -240,6 +243,10 @@ Everything the bottom screen can do is listed under
   number on its ring, or use **‹ ›** to step one mark; **Turn on** / **Turn off** and **°F / °C** are in
   the panel too. On the right is what's inside, with its cooking bars (**Open ›** shows it on the
   Inventory tab). An oven's timer only rings when it runs out; a microwave turns itself off.
+- **Vehicle Mechanics**: opens on **Here**, with every part of the car coloured by its condition and a
+  list beside it. Tap a part to install, uninstall or repair it, or to inflate a tire; you see the
+  tools and skills it needs and your chances first. While you work there are speed buttons, and you can
+  use the other tabs; tap **Here** to go back to the car. Walking away closes it.
 - **AC/Heater and lightbar**: these buttons on the **Vehicle** tab open a card on the bottom screen. Turn
   the AC's dial from cold (blue) to hot (red) and tap **Turn on**; it needs the engine running or the
   key in, and open windows work against it. In a police car, fire truck or ranger's car, **Lightbar** has

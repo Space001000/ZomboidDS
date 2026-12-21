@@ -133,6 +133,9 @@ private val SPLASHES = listOf(
     "Sledgehammer not included!",
     "Wet socks are a choice.",
     "Fresh haircut, same apocalypse.",
+    "Righty tighty, lefty loosey!",
+    "Honking is not a stealth option.",
+    "Is it supposed to make that noise?",
 )
 
 /** The splash for a special day, instead of a random one. */
