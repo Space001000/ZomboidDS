@@ -46,6 +46,9 @@ sealed interface DeviceControl {
 
     /** Save [frequency] as a preset, named after the station there. */
     data class AddPreset(val frequency: Int) : DeviceControl
+
+    /** Close the panel for the window a mod has for it (see [DeviceState.modWindow]). */
+    data object ModWindow : DeviceControl
 }
 
 /**
@@ -75,6 +78,8 @@ data class DeviceState(
     val twoWay: TwoWay? = null,
     val media: MediaSlot? = null,
     val drawer: List<DrawerGroup> = emptyList(),
+    /** A mod handles Device Options in the game: its own window may do more (a boombox's tapes). */
+    val modWindow: Boolean = false,
 ) {
     /** Power to play: the switch, and a battery with charge or electricity. */
     val powered: Boolean

@@ -16,6 +16,7 @@ local RECIPE_QUERY = "InHandCraft;AnySurfaceCraft"
 
 local logics = {}    -- playerNum -> HandcraftLogic for listing and details
 local recipesById = {} -- recipe id -> CraftRecipe, from the latest list
+local surfaceInRange = {} -- playerNum -> whether there was a surface to work on at the last look
 
 local function textureName(texture)
     return Util.textureFileName(try(texture, "getName"))
@@ -44,9 +45,15 @@ local function logicFor(player)
     if logic == nil then
         logic = newLogic(player)
         logics[playerNum] = logic
+        surfaceInRange[playerNum] = logic:isCharacterInRangeOfWorkbench()
     else
         logic:setIsoObject(craftSurface(player))
-        if logic:setContainers(ISInventoryPaneContextMenu.getContainers(player)) then
+        -- The logic remembers what can be made until the items in reach change; walking up to a
+        -- table changes it too.
+        local inRange = logic:isCharacterInRangeOfWorkbench()
+        local changed = logic:setContainers(ISInventoryPaneContextMenu.getContainers(player))
+        if changed or inRange ~= surfaceInRange[playerNum] then
+            surfaceInRange[playerNum] = inRange
             logic:setRecipes(CraftRecipeManager.queryRecipes(RECIPE_QUERY))
         end
     end
@@ -74,6 +81,40 @@ local function canCraft(logic, player, recipe)
     end
     local info = logic:getCachedRecipeInfo(recipe)
     return info == nil or (info:isValid() and info:isCanPerform())
+end
+
+--- Whether the player has the skills for it, whatever is in reach (recipes not learned yet aren't
+--- in the list at all).
+local function unlocked(logic, player, recipe)
+    if try(player, "isBuildCheat") == true then
+        return true
+    end
+    local info = logic:getCachedRecipeInfo(recipe)
+    return info == nil or info:isValid() == true
+end
+
+--- How long one takes, in seconds as the window says it: the game's times are in tenths.
+local function seconds(player, recipe)
+    local time = try(recipe, "getTime", player)
+    return time ~= nil and round(time / 10, 1) or nil
+end
+
+--- What besides ingredients and skills keeps the player from making it now: "surface" (none in
+--- reach to work on) and "dark" (too dark, what stops ISHandcraftAction). The window names these
+--- in its "Can't craft" line (ISWidgetTitleHeader:updateLabels). nil when nothing does.
+local function blockers(logic, player, recipe)
+    local list = {}
+    if try(player, "isBuildCheat") ~= true
+        and try(recipe, "isAnySurfaceCraft") == true and not logic:isCharacterInRangeOfWorkbench() then
+        list[#list + 1] = "surface"
+    end
+    if try(recipe, "canBeDoneInDark") == false and try(player, "tooDarkToRead") == true then
+        list[#list + 1] = "dark"
+    end
+    if #list == 0 then
+        return nil
+    end
+    return list
 end
 
 local function categoryName(category)
@@ -108,6 +149,7 @@ function Crafting.list(player)
                 icon = textureName(try(recipe, "getIconTexture")),
                 category = category,
                 canCraft = canCraft(logic, player, recipe),
+                unlocked = unlocked(logic, player, recipe),
             }
             if category ~= nil and not seenCategories[category] then
                 seenCategories[category] = true
@@ -218,9 +260,10 @@ function Crafting.recipe(player, id)
         name = try(recipe, "getTranslationName") or id,
         icon = textureName(try(recipe, "getIconTexture")),
         category = try(recipe, "getCategory"),
-        seconds = try(recipe, "getTime", player),
+        seconds = seconds(player, recipe),
         canCraft = canCraft(logic, player, recipe),
         max = try(logic, "getPossibleCraftCount", true) or 0,
+        blockers = blockers(logic, player, recipe),
         inputs = describeInputs(logic, recipe),
         outputs = {},
         skills = {},
@@ -252,6 +295,11 @@ function Crafting.craft(player, id, count)
     if possible < 1 then
         return false, "You can't make that right now"
     end
+    -- The window's start does nothing then, without saying so.
+    local blocked = blockers(logic, player, recipe)
+    if blocked ~= nil then
+        return false, blocked[1] == "surface" and "You need a surface to work on" or "It's too dark to craft"
+    end
     count = math.min(count, possible)
     local control = setmetatable({
         logic = logic, player = player, allowBatchCraft = true, craftTimes = count,
@@ -269,6 +317,8 @@ Crafting.shared = {
     recipeId = recipeId,
     listed = listed,
     canCraft = canCraft,
+    unlocked = unlocked,
+    seconds = seconds,
     categoryName = categoryName,
     describeInputs = describeInputs,
     describeSkills = describeSkills,

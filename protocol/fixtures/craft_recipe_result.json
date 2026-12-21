@@ -4,7 +4,7 @@
     "id": "c-31", "ok": true,
     "data": {
       "id": "Base.MakeCrudeStoneAxe", "name": "Crude Stone Axe", "icon": "Item_AxeStone", "category": "Assembly",
-      "seconds": 23, "canCraft": false, "max": 0,
+      "seconds": 2.3, "canCraft": false, "max": 0, "blockers": [ "surface" ],
       "inputs": [
         { "name": "Tree Branch", "icon": "Item_Branch", "need": 1, "have": 1, "ok": true },
         { "name": "Sharpened Stone", "icon": "Item_RockSharpened", "need": 1, "have": 0, "ok": false },

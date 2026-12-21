@@ -177,6 +177,42 @@ kit("devices", "Devices", "A CD Player in your hand; a ValuTech Radio and a walk
         add(inventory, "Base.Earbuds")
     end)
 
+--- Whether a script comes from a mod: the game's own are all in scripts/generated.
+local function isModded(script)
+    local file = string.gsub(string.lower(tostring(script:getFileName())), "\\", "/")
+    return not string.find(file, "scripts/generated/", 1, true)
+end
+
+kit("devices_mod", "Modded devices", "One of each radio or player your mods add, a few entertainment items from the "
+    .. "same mods (their tapes or records), and 4 batteries.",
+    function(player)
+        local inventory = player:getInventory()
+        local all = getScriptManager():getAllItems()
+        local devices, extras, modules = {}, {}, {}
+        for i = 0, all:size() - 1 do
+            local script = all:get(i)
+            if isModded(script) and not script:getObsolete() then
+                if script:isItemType(ItemType.RADIO) then
+                    devices[#devices + 1] = script:getFullName()
+                    modules[script:getModuleName()] = true
+                elseif script:getDisplayCategory() == "Entertainment" then
+                    extras[#extras + 1] = script
+                end
+            end
+        end
+        if #devices == 0 then error("None found: is a mod with radios or players on in this save?", 0) end
+        for i = 1, math.min(#devices, 8) do add(inventory, devices[i]) end
+        local given = 0
+        for _, script in ipairs(extras) do
+            if given < 6 and modules[script:getModuleName()] then
+                add(inventory, script:getFullName())
+                given = given + 1
+            end
+        end
+        add(inventory, "Base.Battery", 4)
+        return "Added " .. math.min(#devices, 8) .. " devices, " .. given .. " tapes or records and 4 batteries"
+    end)
+
 kit("exercise", "Exercise", "A barbell and a dumbbell (all seven exercises open); a baseball bat in your hand and "
     .. "a school bag on your back, which exercising puts away and puts back after.",
     function(player)
@@ -271,6 +307,265 @@ kit("character", "Character", "Long hair and a long beard to cut (Info: Change),
         player:getXp():addXpMultiplier(Perks.Woodwork, 3, 0, 10)
     end)
 
+-- Vehicles: put on the street near the player, as the game's own debug tools do it (addVehicleDebug).
+
+--- Can a car stand on every square of this box? Outside, nothing on it, no fence or wall through it.
+local function clear(x, y, halfWidth, halfLength)
+    local cell = getCell()
+    for sx = x - halfWidth, x + halfWidth do
+        for sy = y - halfLength, y + halfLength do
+            local square = cell:getGridSquare(sx, sy, 0)
+            if square == nil or not square:isOutside() or not square:isSolidFloor() or not square:isFree(false)
+                or square:HasTree() or square:isWaterSquare() or square:isVehicleIntersecting() then
+                return false
+            end
+            local west = sx > x - halfWidth and cell:getGridSquare(sx - 1, sy, 0)
+            local north = sy > y - halfLength and cell:getGridSquare(sx, sy - 1, 0)
+            if (west and square:isBlockedTo(west)) or (north and square:isBlockedTo(north)) then
+                return false
+            end
+        end
+    end
+    return true
+end
+
+--- The nearest spot for something of this size: its middle square and the way it stands.
+local function findSpot(player, width, length)
+    local halfWidth = math.ceil(width / 2) + 1
+    local halfLength = math.ceil(length / 2) + 1
+    local px, py = math.floor(player:getX()), math.floor(player:getY())
+    local function try(x, y)
+        if clear(x, y, halfWidth, halfLength) then return x, y, IsoDirections.N end
+        if clear(x, y, halfLength, halfWidth) then return x, y, IsoDirections.W end
+    end
+    -- Square rings around the player, nearest first.
+    for ring = halfWidth + 1, 45 do
+        for i = -ring, ring do
+            for _, spot in ipairs({ { i, -ring }, { i, ring }, { -ring, i }, { ring, i } }) do
+                local x, y, dir = try(px + spot[1], py + spot[2])
+                if x then return x, y, dir end
+            end
+        end
+    end
+end
+
+--- Where it is as you see it: the game looks at the world from a corner.
+local function whereabouts(player, x, y)
+    local dx, dy = x - player:getX(), y - player:getY()
+    local right, down = dx - dy, dx + dy
+    local steps = math.floor(math.sqrt(dx * dx + dy * dy) + 0.5)
+    local vertical = down < 0 and "up" or "down"
+    local horizontal = right < 0 and "left" or "right"
+    local side
+    if math.abs(right) > 2 * math.abs(down) then
+        side = horizontal
+    elseif math.abs(down) > 2 * math.abs(right) then
+        side = vertical
+    else
+        side = vertical .. " and " .. horizontal
+    end
+    return steps .. " steps away, " .. side .. " on the screen"
+end
+
+local function vehicleName(script)
+    return getTextOrNull("IGUI_VehicleName" .. script:getName()) or script:getName()
+end
+
+local function each(vehicle, change)
+    for i = 0, vehicle:getPartCount() - 1 do
+        change(vehicle:getPartByIndex(i))
+    end
+end
+
+--- Puts it there, unlocked and with its key in your inventory; `locked`: doors locked, no key.
+--- Errors with the reason if the game refuses (dev_kit reports it).
+local function place(player, script, x, y, dir, locked)
+    local vehicle = addVehicleDebug(script:getFullName(), dir, nil, getCell():getGridSquare(x, y, 0))
+    if vehicle == nil or vehicle:getSquare() == nil then
+        error("The game refused to put a " .. vehicleName(script) .. " there; move a bit and try again", 0)
+    end
+    if not locked then
+        local key = vehicle:createVehicleKey()
+        if key ~= nil then player:getInventory():AddItem(key) end
+    end
+    each(vehicle, function(part)
+        local door = part:getDoor()
+        if door ~= nil then door:setLocked(locked == true) end
+    end)
+    return vehicle
+end
+
+--- Finds a spot for the vehicle and puts it there. Returns the vehicle and where it is.
+local function spawn(player, script, locked)
+    if player:getVehicle() ~= nil then
+        error("Get out of your vehicle first", 0)
+    end
+    local extents = script:getExtents()
+    local x, y, dir = findSpot(player, extents:x(), extents:z())
+    if x == nil then
+        error("No room for a " .. vehicleName(script) .. " within 45 steps; try a more open place", 0)
+    end
+    local vehicle = place(player, script, x, y, dir, locked)
+    return vehicle, vehicleName(script) .. ": " .. whereabouts(player, x, y)
+end
+
+local function withPart(vehicle, id, change)
+    local part = vehicle:getPartById(id)
+    if part ~= nil then change(part) end
+end
+
+--- Everything repaired; the tank and the battery filled to `fuel` and `charge` (0..1).
+local function ready(vehicle, fuel, charge)
+    vehicle:repair()
+    withPart(vehicle, "GasTank", function(part) part:setContainerContentAmount(part:getContainerCapacity() * fuel) end)
+    withPart(vehicle, "Battery", function(part)
+        local battery = part:getInventoryItem()
+        if battery ~= nil then battery:setUsedDelta(charge) end
+    end)
+end
+
+local function ownVehicle(name)
+    return getScriptManager():getVehicle("Base." .. name)
+end
+
+kit("vehicle_drive", "Car: ready to drive", "A car near you in perfect shape: full tank, charged battery, its key on you.",
+    function(player)
+        local vehicle, where = spawn(player, ownVehicle("CarNormal"))
+        ready(vehicle, 1, 1)
+        return where
+    end)
+
+kit("vehicle_locked", "Car: locked, no key", "A good car near you with every door locked and no key or alarm. A crowbar for the "
+    .. "window; Electricity 2 and Mechanics 3, enough to hotwire it.",
+    function(player)
+        local vehicle, where = spawn(player, ownVehicle("CarNormal"), true)
+        ready(vehicle, 1, 1)
+        vehicle:setAlarmed(false)
+        vehicle:setKeyIsOnDoor(false) -- the game leaves one now and then
+        add(player:getInventory(), "Base.Crowbar")
+        add(player:getInventory(), "Base.Screwdriver")
+        setSkill(player, Perks.Electricity, 2)
+        setSkill(player, Perks.Mechanics, 3)
+        return where
+    end)
+
+kit("vehicle_dead", "Car: won't start", "A car near you with an empty tank and a flat battery; its key, a full gas can, a "
+    .. "charged battery and a screwdriver and wrench on you.",
+    function(player)
+        local vehicle, where = spawn(player, ownVehicle("CarNormal"))
+        ready(vehicle, 0, 0)
+        local inventory = player:getInventory()
+        local fluid = add(inventory, "Base.PetrolCan"):getFluidContainer()
+        if fluid ~= nil then fluid:addFluid(Fluid.Petrol, fluid:getCapacity()) end
+        add(inventory, "Base.CarBattery1"):setUsedDelta(1)
+        add(inventory, "Base.Screwdriver")
+        add(inventory, "Base.Wrench")
+        return where
+    end)
+
+kit("vehicle_tow", "Pickup and trailer", "A pickup ready to drive with a trailer right behind it, not hitched yet.",
+    function(player)
+        if player:getVehicle() ~= nil then
+            error("Get out of your vehicle first", 0)
+        end
+        local pickup, trailer = ownVehicle("PickUpTruck"), ownVehicle("Trailer")
+        local x, y, dir = findSpot(player, 2.5, 11)
+        if x == nil then
+            error("No room for a pickup with a trailer within 45 steps; try a more open place", 0)
+        end
+        -- Five squares apart, as the game's own test command puts them; behind is south or east.
+        local bx, by = 0, 1
+        if dir == IsoDirections.W then bx, by = 1, 0 end
+        ready(place(player, pickup, x - 3 * bx, y - 3 * by, dir), 1, 1)
+        ready(place(player, trailer, x + 2 * bx, y + 2 * by, dir), 1, 1)
+        return vehicleName(pickup) .. " and trailer: " .. whereabouts(player, x, y)
+    end)
+
+kit("mechanics", "Car: to work on", "A car near you with things wrong: a worn tire (nearly flat), a damaged hood, no "
+    .. "muffler, no left headlight. Its key and the tools on you, spare parts in its trunk; Mechanics 5, Welding 2, all car recipes.",
+    function(player)
+        local vehicle, where = spawn(player, ownVehicle("CarNormal"))
+        withPart(vehicle, "TireFrontLeft", function(part)
+            part:setCondition(18)
+            part:setContainerContentAmount(8, true, true)
+        end)
+        withPart(vehicle, "EngineDoor", function(part) part:setCondition(45) end)
+        withPart(vehicle, "Muffler", function(part) part:setInventoryItem(nil) end)
+        withPart(vehicle, "HeadlightLeft", function(part) part:setInventoryItem(nil) end)
+        withPart(vehicle, "GasTank", function(part) part:setContainerContentAmount(part:getContainerCapacity() / 2) end)
+        withPart(vehicle, "TruckBed", function(part)
+            local trunk = part:getItemContainer()
+            if trunk == nil then return end
+            add(trunk, "Base.NormalTire1")
+            add(trunk, "Base.OldTire1"):setCondition(40)
+            add(trunk, "Base.NormalBrake1")
+            add(trunk, "Base.NormalCarMuffler1")
+            add(trunk, "Base.CarBattery1")
+        end)
+        local inventory = player:getInventory()
+        for _, tool in ipairs({ "Jack", "LugWrench", "Wrench", "Screwdriver", "TirePump", "BlowTorch", "WeldingMask", "LightBulb" }) do
+            add(inventory, "Base." .. tool)
+        end
+        add(inventory, "Base.SheetMetal")
+        add(inventory, "Base.SmallSheetMetal", 2)
+        add(inventory, "Base.Screws", 2)
+        add(inventory, "Base.EngineParts", 5)
+        setSkill(player, Perks.Mechanics, 5)
+        setSkill(player, Perks.MetalWelding, 2)
+        for _, recipe in ipairs({ "Basic Mechanics", "Intermediate Mechanics", "Advanced Mechanics" }) do
+            player:learnRecipe(recipe)
+        end
+        return where
+    end)
+
+--- Each press the next vehicle of `list()`; the one before it goes, so the street doesn't fill up.
+local function nextOf(list)
+    local index, last = 0, nil
+    return function(player)
+        local scripts = list()
+        if #scripts == 0 then
+            error("None found: is a vehicle mod on in this save?", 0)
+        end
+        if player:getVehicle() ~= nil then
+            error("Get out of your vehicle first", 0)
+        end
+        if last ~= nil then
+            pcall(removeVehicle, player, last)
+            last = nil
+        end
+        index = index % #scripts + 1
+        local vehicle, where = spawn(player, scripts[index])
+        last = vehicle
+        pcall(ready, vehicle, 1, 1)
+        return where .. " (" .. index .. " of " .. #scripts .. ")"
+    end
+end
+
+kit("vehicle", "Other vehicle", "Each press the next one near you, ready to drive: pickup, van with seats, step van, sports "
+    .. "car, small car, police car, trailer. The one before it goes.",
+    nextOf(function()
+        local scripts = {}
+        for _, name in ipairs({ "PickUpTruck", "VanSeats", "StepVan", "SportsCar", "SmallCar", "CarLightsPolice", "Trailer" }) do
+            scripts[#scripts + 1] = ownVehicle(name)
+        end
+        return scripts
+    end))
+
+kit("vehicle_mod", "Modded vehicle", "Each press the next vehicle from your mods near you, ready to drive. The one before it goes.",
+    nextOf(function()
+        local scripts = {}
+        local all = getScriptManager():getAllVehicleScripts()
+        for i = 0, all:size() - 1 do
+            local script = all:get(i)
+            local name = script:getName()
+            if isModded(script) and not string.find(name, "Burnt", 1, true)
+                and not string.find(name, "Smashed", 1, true) then
+                scripts[#scripts + 1] = script
+            end
+        end
+        return scripts
+    end))
+
 B42.commands.dev_kits = function(_player, _args)
     local list = {}
     for _, id in ipairs(order) do
@@ -287,11 +582,12 @@ B42.commands.dev_kit = function(player, args)
     if isClient() then
         return false, "Test kits are for single player"
     end
-    local ok, err = pcall(chosen.give, player)
+    local ok, result = pcall(chosen.give, player)
     if not ok then
-        return false, "The kit failed: " .. tostring(err)
+        return false, "The kit failed: " .. tostring(result)
     end
-    return true
+    -- What to tell the player, if the kit has something to say (where the car is).
+    return true, nil, result ~= nil and { message = result } or nil
 end
 
 table.insert(B42.capabilities, "dev.kits")

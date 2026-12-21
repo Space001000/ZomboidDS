@@ -50,7 +50,7 @@ BuildLogic = { new = function()
   function logic:setRecipes(r) self.recipes = r end
   function logic:filterRecipeList() end
   function logic:getRecipeList() local r = self.recipes return { getAllRecipes = function() return r end } end
-  function logic:getCachedRecipeInfo(r) return { isValid = function() return true end, isCanPerform = function() return r.canMake end } end
+  function logic:getCachedRecipeInfo(r) return { isValid = function() return r ~= chair3 end, isCanPerform = function() return r.canMake end } end
   function logic:setRecipe(r) self.recipe = r end
   function logic:autoPopulateInputs() self.populated = (self.populated or 0) + 1 end
   function logic:refresh() end
@@ -82,6 +82,8 @@ local ok, _, data = B42.commands.build_list(player, {})
 check(ok and #data.recipes == 4, "lists the build window's recipes")
 local r1, r3, r4 = data.recipes[1], data.recipes[2], data.recipes[4]
 check(r1.canBuild == true and r3.canBuild == false, "whether each can be built now, like the window's list")
+check(r1.unlocked == true and r3.unlocked == false and r4.unlocked == true and r4.canBuild == false,
+  "unlocked: the skill is there, whatever is in reach")
 check(r1.group == "Wood_Chair" and r3.group == "Wood_Chair" and r1.level == 1 and r3.level == 3, "versions grouped by the entity's Lvl suffix")
 check(r1.version == "Shoddy" and r1.groupName == "Wood Chair" and r3.version == "Good", "the version's label from the name's brackets")
 check(data.recipes[3].group == "Wood_Crate" and data.recipes[3].version == nil, "a version without brackets: grouped, no label")
@@ -91,6 +93,7 @@ check(#data.categories == 1 and data.categories[1].name == "Furniture", "categor
 
 local ok2, _, chair = B42.commands.build_recipe(player, { recipe = "Base.Wood_Chair_Lvl1" })
 check(ok2 and chair.canBuild and #chair.inputs == 3 and chair.inputs[1].keep and chair.inputs[2].have == 38, "details: inputs counted, tools kept")
+check(chair.seconds == 5, "its time in seconds, as the window says it")
 check(select(2, B42.commands.build_recipe(player, { recipe = "Base.Nope" })) ~= nil, "an unknown recipe: refused")
 
 check(next(B42.snapshotBuilding(player)) == nil, "not placing: an empty building message")

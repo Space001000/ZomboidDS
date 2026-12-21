@@ -65,16 +65,15 @@ import kotlinx.coroutines.launch
  * [changes]: anything that changes what's in reach (inventory, containers); the list follows it.
  */
 @Composable
-fun BuildScreen(building: Building, iconUrl: (String) -> String, changes: Any?, placing: Placing?) {
+fun BuildScreen(building: Building, iconUrl: (String) -> String, changes: Any?, placing: Placing?, filter: RecipeFilterState) {
     var list by remember { mutableStateOf<Fetched<BuildList>?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(changes, reload) {
         if (list != null) delay(500) // several changes in a row (a placement, a transfer): ask once
         list = building.buildRecipes()
     }
-    var canBuildOnly by rememberSaveable { mutableStateOf(true) }
-    var category by rememberSaveable { mutableStateOf<String?>(null) }
-    var search by rememberSaveable { mutableStateOf("") }
+    val show = filter.show
+    val search = filter.search
     var searching by rememberSaveable { mutableStateOf(false) }
     var selected by remember { mutableStateOf<String?>(null) } // a group key
     var message by remember { mutableStateOf<String?>(null) }
@@ -92,10 +91,17 @@ fun BuildScreen(building: Building, iconUrl: (String) -> String, changes: Any?, 
             is Fetched.Failed -> FailedRow(result.reason, "Retry") { reload++ }
             is Fetched.Ready -> {
                 val groups = result.value.groups
+                // A category that has nothing now has no chip to turn off either.
+                val category = filter.category?.takeIf { id -> result.value.categories.any { it.id == id } }
+                val hasUnlocked = result.value.recipes.any { it.unlocked != null }
                 val inCategory = groups.filter {
                     (category == null || it.category == category) && (matchesSearch(it.name, search) || it.versions.any { v -> matchesSearch(v.name, search) })
                 }
-                val shown = inCategory.filter { !canBuildOnly || it.canBuild }
+                val shown = when (show) {
+                    RecipeShow.CAN_MAKE -> inCategory.filter { it.canBuild }
+                    RecipeShow.UNLOCKED -> inCategory.filter { it.versions.any { v -> v.unlocked != false } }
+                    RecipeShow.ALL -> inCategory
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(PaneSpacing)) {
                     if (placing != null) {
                         PlacingStrip(placing, iconUrl, onStop = {
@@ -106,20 +112,24 @@ fun BuildScreen(building: Building, iconUrl: (String) -> String, changes: Any?, 
                         PlacingHelp(placing)
                     } else {
                         if (searching) {
-                            SearchBar(search, onClose = { search = ""; searching = false })
+                            SearchBar(search, onClose = { filter.search = ""; searching = false })
                         } else {
-                            RecipeFilters("Can build", canBuildOnly, { canBuildOnly = it }, result.value.categories, category, { category = it },
-                                search = search, onSearch = { searching = true })
+                            RecipeFilters("Can build", filter, hasUnlocked, result.value.categories, category, onSearch = { searching = true })
                         }
                         Text(
-                            if (canBuildOnly) "You can build ${shown.size} of ${inCategory.size}" else "${shown.size} to build",
+                            when (show) {
+                                RecipeShow.CAN_MAKE -> "You can build ${shown.size} of ${inCategory.size}"
+                                RecipeShow.UNLOCKED -> "You have the skills for ${shown.size} of ${inCategory.size}"
+                                RecipeShow.ALL -> "${shown.size} to build"
+                            },
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     message?.let { Text(it, color = ErrorText, style = MaterialTheme.typography.bodySmall) }
                     if (shown.isEmpty()) {
                         Text(
-                            if (canBuildOnly) "Nothing you can build with what's in reach. Turn off \"Can build\" to see the rest."
+                            if (show == RecipeShow.CAN_MAKE) "Nothing you can build with what's in reach. Turn off \"Can build\" to see the rest."
+                            else if (show == RecipeShow.UNLOCKED) "Nothing here you have the skills for. Turn off \"Unlocked\" to see the rest."
                             else if (search.isNotBlank()) "Nothing called \"${search.trim()}\" to build here."
                             else "Nothing to build here.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -135,13 +145,13 @@ fun BuildScreen(building: Building, iconUrl: (String) -> String, changes: Any?, 
                     ) {
                         items(shown, key = { it.key }) { group ->
                             val placingThis = placing != null && group.versions.any { it.id == placing.id }
-                            BuildTile(group, iconUrl, canBuildOnly, selected = group.key == selected || placingThis,
+                            BuildTile(group, iconUrl, show, selected = group.key == selected || placingThis,
                                 onClick = { selected = group.key })
                         }
                     }
                 }
                 if (searching && selected == null && placing == null) {
-                    SearchKeyboard(search, { search = it }, onDone = { searching = false })
+                    SearchKeyboard(search, { filter.search = it }, onDone = { searching = false })
                 }
                 groups.firstOrNull { it.key == selected }?.let { group ->
                     BuildPanel(
@@ -164,10 +174,10 @@ fun BuildScreen(building: Building, iconUrl: (String) -> String, changes: Any?, 
 
 /**
  * A thing to build, like an inventory tile; dimmed when no version can be built. The corner says
- * how many versions it has (how many you can build, with "Can build" on).
+ * how many versions it has (with "Can build" or "Unlocked" on: how many of those).
  */
 @Composable
-private fun BuildTile(group: BuildGroup, iconUrl: (String) -> String, canBuildOnly: Boolean, selected: Boolean, onClick: () -> Unit) {
+private fun BuildTile(group: BuildGroup, iconUrl: (String) -> String, show: RecipeShow, selected: Boolean, onClick: () -> Unit) {
     Card(onClick = onClick, border = selectedBorder(selected), modifier = Modifier.height(TileHeight)) {
         Box(Modifier.fillMaxSize()) {
             Column(
@@ -181,7 +191,11 @@ private fun BuildTile(group: BuildGroup, iconUrl: (String) -> String, canBuildOn
                 Text(group.name, style = TileNameStyle, textAlign = TextAlign.Center, maxLines = 1,
                     overflow = TextOverflow.Ellipsis)
             }
-            val count = if (canBuildOnly) group.buildable else group.versions.size
+            val count = when (show) {
+                RecipeShow.CAN_MAKE -> group.buildable
+                RecipeShow.UNLOCKED -> group.versions.count { it.unlocked != false }
+                RecipeShow.ALL -> group.versions.size
+            }
             if (count > 1) {
                 Text(
                     "$count", Modifier.align(Alignment.TopEnd).padding(3.dp)

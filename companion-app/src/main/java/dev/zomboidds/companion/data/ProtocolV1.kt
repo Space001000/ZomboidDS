@@ -1,25 +1,15 @@
 package dev.zomboidds.companion.data
 
 import dev.zomboidds.companion.domain.AlarmClock
-import dev.zomboidds.companion.domain.CharacterInfo
-import dev.zomboidds.companion.domain.DetailRow
-import dev.zomboidds.companion.domain.PartTemperature
-import dev.zomboidds.companion.domain.Skill
-import dev.zomboidds.companion.domain.SkillGroup
-import dev.zomboidds.companion.domain.Skills
-import dev.zomboidds.companion.domain.StyleKind
-import dev.zomboidds.companion.domain.Temperature
-import dev.zomboidds.companion.domain.Trait
-import dev.zomboidds.companion.domain.TraitTone
-import dev.zomboidds.companion.domain.WeightTrend
-import dev.zomboidds.companion.domain.Emote
-import dev.zomboidds.companion.domain.EmoteGroup
-import dev.zomboidds.companion.domain.HandItem
-import dev.zomboidds.companion.domain.Hands
 import dev.zomboidds.companion.domain.BodyPartStatus
 import dev.zomboidds.companion.domain.BridgeInfo
 import dev.zomboidds.companion.domain.BuildList
 import dev.zomboidds.companion.domain.BuildRecipe
+import dev.zomboidds.companion.domain.CarJob
+import dev.zomboidds.companion.domain.CarPart
+import dev.zomboidds.companion.domain.CarPicture
+import dev.zomboidds.companion.domain.CarState
+import dev.zomboidds.companion.domain.CharacterInfo
 import dev.zomboidds.companion.domain.CommandResult
 import dev.zomboidds.companion.domain.Container
 import dev.zomboidds.companion.domain.ContainerKind
@@ -28,27 +18,19 @@ import dev.zomboidds.companion.domain.Cooking
 import dev.zomboidds.companion.domain.DeckClock
 import dev.zomboidds.companion.domain.DeckCommand
 import dev.zomboidds.companion.domain.DeckState
+import dev.zomboidds.companion.domain.DetailRow
 import dev.zomboidds.companion.domain.DeviceBattery
 import dev.zomboidds.companion.domain.DeviceControl
 import dev.zomboidds.companion.domain.DeviceState
-import dev.zomboidds.companion.domain.Knob
-import dev.zomboidds.companion.domain.KnobMark
-import dev.zomboidds.companion.domain.OvenControl
-import dev.zomboidds.companion.domain.OvenState
-import dev.zomboidds.companion.domain.Question
-import dev.zomboidds.companion.domain.QuestionButton
-import dev.zomboidds.companion.domain.InfoCard
-import dev.zomboidds.companion.domain.InfoRow
-import dev.zomboidds.companion.domain.ExerciseState
-import dev.zomboidds.companion.domain.ExerciseType
-import dev.zomboidds.companion.domain.RunningExercise
-import dev.zomboidds.companion.domain.PageLayout
-import dev.zomboidds.companion.domain.PrintedPage
 import dev.zomboidds.companion.domain.DeviceWhere
 import dev.zomboidds.companion.domain.DrawerFit
 import dev.zomboidds.companion.domain.DrawerGroup
 import dev.zomboidds.companion.domain.DrawerItem
+import dev.zomboidds.companion.domain.Emote
+import dev.zomboidds.companion.domain.EmoteGroup
 import dev.zomboidds.companion.domain.EquipSlot
+import dev.zomboidds.companion.domain.ExerciseState
+import dev.zomboidds.companion.domain.ExerciseType
 import dev.zomboidds.companion.domain.ExploredAreas
 import dev.zomboidds.companion.domain.Fabric
 import dev.zomboidds.companion.domain.FluidFill
@@ -60,6 +42,8 @@ import dev.zomboidds.companion.domain.Garment
 import dev.zomboidds.companion.domain.GarmentPart
 import dev.zomboidds.companion.domain.GarmentSummary
 import dev.zomboidds.companion.domain.GridPower
+import dev.zomboidds.companion.domain.HandItem
+import dev.zomboidds.companion.domain.Hands
 import dev.zomboidds.companion.domain.HeadphoneSlot
 import dev.zomboidds.companion.domain.Health
 import dev.zomboidds.companion.domain.HealthLine
@@ -67,11 +51,15 @@ import dev.zomboidds.companion.domain.HealthTone
 import dev.zomboidds.companion.domain.HereState
 import dev.zomboidds.companion.domain.HotbarItem
 import dev.zomboidds.companion.domain.HotbarSlot
+import dev.zomboidds.companion.domain.InfoCard
+import dev.zomboidds.companion.domain.InfoRow
 import dev.zomboidds.companion.domain.Inventory
 import dev.zomboidds.companion.domain.InventoryItem
 import dev.zomboidds.companion.domain.ItemAction
 import dev.zomboidds.companion.domain.ItemCommand
 import dev.zomboidds.companion.domain.ItemMenu
+import dev.zomboidds.companion.domain.Knob
+import dev.zomboidds.companion.domain.KnobMark
 import dev.zomboidds.companion.domain.MapPosition
 import dev.zomboidds.companion.domain.MapSymbol
 import dev.zomboidds.companion.domain.MediaKind
@@ -81,9 +69,23 @@ import dev.zomboidds.companion.domain.MenuPill
 import dev.zomboidds.companion.domain.Moodle
 import dev.zomboidds.companion.domain.MoodleTone
 import dev.zomboidds.companion.domain.Moodles
+import dev.zomboidds.companion.domain.OvenControl
+import dev.zomboidds.companion.domain.OvenState
+import dev.zomboidds.companion.domain.PageLayout
+import dev.zomboidds.companion.domain.PartBox
+import dev.zomboidds.companion.domain.PartCategory
+import dev.zomboidds.companion.domain.PartDetails
+import dev.zomboidds.companion.domain.PartMenu
+import dev.zomboidds.companion.domain.PartOption
+import dev.zomboidds.companion.domain.PartTemperature
+import dev.zomboidds.companion.domain.PicturePart
 import dev.zomboidds.companion.domain.Placing
 import dev.zomboidds.companion.domain.PlayerStatus
 import dev.zomboidds.companion.domain.Preset
+import dev.zomboidds.companion.domain.PrintedPage
+import dev.zomboidds.companion.domain.Question
+import dev.zomboidds.companion.domain.QuestionButton
+import dev.zomboidds.companion.domain.RecipeBlocker
 import dev.zomboidds.companion.domain.RecipeCategory
 import dev.zomboidds.companion.domain.RecipeDetails
 import dev.zomboidds.companion.domain.RecipeInput
@@ -91,14 +93,25 @@ import dev.zomboidds.companion.domain.RecipeList
 import dev.zomboidds.companion.domain.RecipeOutput
 import dev.zomboidds.companion.domain.RecipeSkill
 import dev.zomboidds.companion.domain.RecipeSummary
+import dev.zomboidds.companion.domain.RunningExercise
 import dev.zomboidds.companion.domain.SessionInfo
 import dev.zomboidds.companion.domain.Sewing
 import dev.zomboidds.companion.domain.SewingKit
+import dev.zomboidds.companion.domain.Skill
+import dev.zomboidds.companion.domain.SkillGroup
 import dev.zomboidds.companion.domain.SkillNeed
+import dev.zomboidds.companion.domain.Skills
+import dev.zomboidds.companion.domain.StyleKind
 import dev.zomboidds.companion.domain.TailorList
+import dev.zomboidds.companion.domain.Temperature
 import dev.zomboidds.companion.domain.TimeState
+import dev.zomboidds.companion.domain.ToneLine
+import dev.zomboidds.companion.domain.Trait
+import dev.zomboidds.companion.domain.TraitTone
 import dev.zomboidds.companion.domain.TwoWay
 import dev.zomboidds.companion.domain.Vehicle
+import dev.zomboidds.companion.domain.WeightTrend
+import dev.zomboidds.companion.domain.partActions
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 import java.util.zip.Inflater
@@ -487,6 +500,7 @@ object ProtocolV1 {
                 "garment" if dto.item != null -> ServerMessage.Event(GameEvent.ShowGarment(dto.item))
                 "device" -> ServerMessage.Event(GameEvent.ShowDevice)
                 "oven" -> ServerMessage.Event(GameEvent.ShowOven)
+                "mechanics" -> ServerMessage.Event(GameEvent.ShowMechanics)
                 "question" if dto.id != null -> ServerMessage.Event(GameEvent.ShowQuestion(dto.id))
                 "info" -> ServerMessage.Event(GameEvent.ShowInfo)
                 "alarm" -> ServerMessage.Event(GameEvent.ShowAlarm)
@@ -562,6 +576,7 @@ object ProtocolV1 {
         val icon: String? = null,
         val category: String? = null,
         val canCraft: Boolean = false,
+        val unlocked: Boolean? = null,
     )
 
     @Serializable
@@ -581,6 +596,7 @@ object ProtocolV1 {
         val inputs: List<RecipeInputDto> = emptyList(),
         val outputs: List<RecipeOutputDto> = emptyList(),
         val skills: List<RecipeSkillDto> = emptyList(),
+        val blockers: List<String> = emptyList(),
     )
 
     @Serializable
@@ -606,7 +622,7 @@ object ProtocolV1 {
         requireNotNull(data) { "the game sent no recipes" }
         val dto = json.decodeFromJsonElement<RecipeListDto>(lenient(data))
         return RecipeList(
-            dto.recipes.map { RecipeSummary(it.id, it.name.ifEmpty { it.id }, it.icon, it.category, it.canCraft) },
+            dto.recipes.map { RecipeSummary(it.id, it.name.ifEmpty { it.id }, it.icon, it.category, it.canCraft, it.unlocked) },
             dto.categories.map { RecipeCategory(it.id, it.name.ifEmpty { it.id }) },
         )
     }
@@ -620,12 +636,13 @@ object ProtocolV1 {
             name = dto.name.ifEmpty { dto.id },
             icon = dto.icon,
             category = dto.category,
-            seconds = dto.seconds?.toInt(),
+            seconds = dto.seconds?.roundToInt()?.coerceAtLeast(1),
             canCraft = dto.canCraft || dto.canBuild,
             max = dto.max,
             inputs = dto.inputs.map { RecipeInput(it.name ?: "?", it.icon, it.need, it.have, it.ok, it.keep, it.others, it.unit) },
             outputs = dto.outputs.map { RecipeOutput(it.name ?: "?", it.icon, it.amount, it.unit) },
             skills = dto.skills.map { RecipeSkill(it.name ?: "?", it.level, it.have) },
+            blockers = dto.blockers.mapNotNull { id -> RecipeBlocker.entries.firstOrNull { it.name.equals(id, ignoreCase = true) } },
         )
     }
 
@@ -647,6 +664,7 @@ object ProtocolV1 {
         val icon: String? = null,
         val category: String? = null,
         val canBuild: Boolean = false,
+        val unlocked: Boolean? = null,
         val group: String? = null,
         val level: Int? = null,
         val version: String? = null,
@@ -665,7 +683,7 @@ object ProtocolV1 {
             dto.recipes.map {
                 BuildRecipe(it.id, it.name.ifEmpty { it.id }, it.icon, it.category, it.canBuild, it.group, it.level,
                     it.version?.takeIf(String::isNotBlank), it.groupName?.takeIf(String::isNotBlank),
-                    it.skill?.name?.let { name -> SkillNeed(name, it.skill.level) })
+                    it.skill?.name?.let { name -> SkillNeed(name, it.skill.level) }, it.unlocked)
             },
             dto.categories.map { RecipeCategory(it.id, it.name.ifEmpty { it.id }) },
         )
@@ -780,6 +798,7 @@ object ProtocolV1 {
             is DeviceControl.Insert -> { put("control", "insert"); put("itemId", control.itemId) }
             is DeviceControl.Microphone -> { put("control", "mic"); put("value", control.muted) }
             is DeviceControl.AddPreset -> { put("control", "add_preset"); put("value", control.frequency) }
+            DeviceControl.ModWindow -> put("control", "window")
         }
     })
 
@@ -803,6 +822,7 @@ object ProtocolV1 {
         val twoWay: TwoWayDto? = null,
         val media: MediaDto? = null,
         val drawer: List<DrawerGroupDto> = emptyList(),
+        val window: Boolean = false,
     )
 
     @Serializable
@@ -874,6 +894,7 @@ object ProtocolV1 {
                     if (i.id == null || fits == null) null else DrawerItem(i.id, i.name.ifEmpty { "?" }, i.icon, fits, i.count ?: 1)
                 })
             }.filter { it.items.isNotEmpty() },
+            modWindow = dto.window,
         )
     }
 
@@ -942,6 +963,117 @@ object ProtocolV1 {
             temperatureDial = knob(dto.temperatureDial),
             timerDial = knob(dto.timerDial),
         )
+    }
+
+    fun mechanicsStateRequest() = Request("mechanics_state", buildJsonObject { })
+
+    fun mechanicsPartRequest(partId: String) = Request("mechanics_part", buildJsonObject { put("part", partId) })
+
+    fun mechanicsCloseRequest() = Request("mechanics_close", buildJsonObject { })
+
+    @Serializable
+    private data class CarStateDto(
+        val gone: Boolean = false,
+        val name: String = "",
+        val type: String? = null,
+        val condition: Float = 0f,
+        val weight: Float? = null,
+        val power: Float? = null,
+        val categories: List<PartCategoryDto> = emptyList(),
+        val picture: CarPictureDto? = null,
+        val job: CarJobDto? = null,
+        val result: String? = null,
+        val results: Float = 0f,
+    )
+
+    @Serializable
+    private data class PartCategoryDto(val name: String = "", val parts: List<CarPartDto> = emptyList())
+
+    @Serializable
+    private data class CarPartDto(
+        val id: String,
+        val name: String = "",
+        val icon: String? = null,
+        val condition: Float = 0f,
+        val missing: Boolean = false,
+        val left: Float? = null,
+    )
+
+    @Serializable
+    private data class CarPictureDto(val base: String, val parts: List<PicturePartDto> = emptyList())
+
+    @Serializable
+    private data class PicturePartDto(
+        val id: String,
+        val images: List<String> = emptyList(),
+        val condition: Float = 0f,
+        val missing: Boolean = false,
+        val box: List<Float> = emptyList(),
+    )
+
+    @Serializable
+    private data class CarJobDto(val name: String = "", val progress: Float = 0f)
+
+    /** The `data` of a `mechanics_state` reply. */
+    fun carState(data: JsonElement?): CarState {
+        requireNotNull(data) { "the game sent no vehicle" }
+        val dto = json.decodeFromJsonElement<CarStateDto>(lenient(data))
+        if (dto.gone) return CarState(gone = true)
+        return CarState(
+            name = dto.name.ifEmpty { "?" },
+            type = dto.type,
+            condition = dto.condition,
+            weight = dto.weight?.roundToInt(),
+            power = dto.power?.roundToInt(),
+            categories = dto.categories.map { c ->
+                PartCategory(c.name, c.parts.map { CarPart(it.id, it.name, it.icon, it.condition.roundToInt(), it.missing, it.left?.roundToInt()) })
+            },
+            picture = dto.picture?.let { p ->
+                CarPicture(p.base, p.parts.map { part ->
+                    val box = part.box.takeIf { it.size == 4 }?.let { (left, top, right, bottom) -> PartBox(left, top, right, bottom) }
+                    PicturePart(part.id, part.images, part.condition.roundToInt(), part.missing, box)
+                })
+            },
+            job = dto.job?.let { CarJob(it.name, it.progress) },
+            results = dto.results.roundToInt(),
+            succeeded = dto.result == "success",
+        )
+    }
+
+    @Serializable
+    private data class ToneLineDto(val text: String = "", val tone: Float? = null)
+
+    private fun ToneLineDto.toDomain() = ToneLine(text, tone)
+
+    @Serializable
+    private data class PartOptionDto(
+        val id: String,
+        val name: String,
+        val enabled: Boolean = false,
+        val icon: String? = null,
+        val lines: List<ToneLineDto> = emptyList(),
+        val children: List<PartOptionDto> = emptyList(),
+    )
+
+    private fun PartOptionDto.toDomain(): PartOption =
+        PartOption(id, name, enabled, icon, lines.map { it.toDomain() }, children.map { it.toDomain() })
+
+    @Serializable
+    private data class PartDetailsDto(
+        val id: String,
+        val details: List<ToneLineDto> = emptyList(),
+        val info: List<ToneLineDto> = emptyList(),
+        val menuId: String? = null,
+        val options: List<PartOptionDto> = emptyList(),
+        val reason: String? = null,
+    )
+
+    /** The `data` of a `mechanics_part` reply. */
+    fun partDetails(data: JsonElement?): PartDetails {
+        requireNotNull(data) { "the game sent no part" }
+        val dto = json.decodeFromJsonElement<PartDetailsDto>(lenient(data))
+        val menu = dto.menuId?.takeIf { dto.options.isNotEmpty() }?.let { PartMenu(it, partActions(dto.options.map { o -> o.toDomain() })) }
+        return PartDetails(dto.id, dto.details.map { it.toDomain() }, dto.info.map { it.toDomain() }, menu, dto.reason)
     }
 
     fun questionRequest(id: Long) = Request("question_state", buildJsonObject { put("id", id) })

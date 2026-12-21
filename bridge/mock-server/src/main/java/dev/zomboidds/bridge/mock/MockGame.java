@@ -70,11 +70,14 @@ final class MockGame {
     /** The fake TVs and radios (console t, r, k, c open one, like the game's Device Options). */
     private final MockDevices devices = new MockDevices();
     private final MockOvens ovens = new MockOvens();
+    @SuppressWarnings("unchecked")
+    private final MockMechanics mechanics = new MockMechanics((Map<String, Object>) fixtureData("mechanics_state.json").get("data"));
     private final MockGameWindows windows = new MockGameWindows();
     /** The newspaper or flyer just read ("n", "y"), or null. */
     private Map<String, Object> printOpen;
 
     MockGame(BridgeContext bridge, String inventoryFixture) {
+        menu.onMechanics = () -> openMechanics(true);
         this.bridge = bridge;
         this.inventory = fixtureData(inventoryFixture);
         // The full inventory is a busy character: worn and carried bags besides the school bag.
@@ -116,6 +119,11 @@ final class MockGame {
             details.put("inputs", List.of(Map.of("name", "T-shirt", "icon", "Item_TshirtGeneric", "need", 1, "have", can ? 4 : 0, "ok", can)));
             details.put("outputs", List.of(Map.of("name", recipe.get("name"), "icon", String.valueOf(recipe.get("icon")), "amount", 1)));
             details.put("skills", List.of());
+            if ("Base.LogSled".equals(recipe.get("id"))) {
+                // All there, but no table or counter next to you.
+                details.put("inputs", List.of(Map.of("name", "Log", "icon", "Item_Log", "need", 2, "have", 3, "ok", true)));
+                details.put("blockers", List.of("surface"));
+            }
             byId.put((String) recipe.get("id"), details);
         }
         Map<String, Object> axe = (Map<String, Object>) fixtureData("craft_recipe_result.json").get("data");
@@ -133,7 +141,7 @@ final class MockGame {
             Map<String, Object> recipe = (Map<String, Object>) entry;
             boolean can = Boolean.TRUE.equals(recipe.get("canBuild"));
             Map<String, Object> details = new LinkedHashMap<>(recipe);
-            details.put("seconds", 50);
+            details.put("seconds", 5);
             details.put("inputs", List.of(
                     Map.of("name", "Hammer", "icon", "Item_Hammer", "need", 1, "have", 1, "ok", true, "keep", true, "others", 4),
                     Map.of("name", "Plank", "icon", "Item_Plank", "need", 4, "have", can ? 38 : 2, "ok", can),
@@ -188,6 +196,15 @@ final class MockGame {
                         if (ovens.open(key)) bridge.state().publish("show", Map.of("panel", "oven"));
                     });
                 }
+                case "e", "b" -> {
+                    boolean picture = cmd.equals("e");
+                    gameThread.execute(() -> openMechanics(picture));
+                }
+                case "a" -> gameThread.execute(() -> {
+                    walking = false;
+                    menu.walkStep = 0;
+                    hereDirty = true;
+                });
                 case "s", "x" -> {
                     String key = cmd;
                     gameThread.execute(() -> bridge.state().publish("show", Map.of("panel", "question", "id", windows.ask(key))));
@@ -214,6 +231,11 @@ final class MockGame {
         Thread.currentThread().join();
     }
 
+    private void openMechanics(boolean picture) {
+        mechanics.open(picture);
+        bridge.state().publish("show", Map.of("panel", "mechanics"));
+    }
+
     private static void printHelp() {
         System.out.println("""
                 Mock game running. Commands:
@@ -221,6 +243,8 @@ final class MockGame {
                   i  add an item             w  walk away from / back to the furniture
                   t  TV's Device Options     r  radio     k  walkie-talkie     c  CD player
                   o  oven's Settings         m  microwave's Settings
+                  e  Vehicle Mechanics       b  the same, a car without a picture
+                  a  stand at a car (Here)
                   s  sleep question          x  delete question
                   g  generator info          p  plant info     f  campfire info
                   n  newspaper read          y  flyer read
@@ -487,6 +511,21 @@ final class MockGame {
             case "oven_control" -> ovens.control(command.args());
             case "oven_close" -> {
                 ovens.close();
+                yield null;
+            }
+            case "mechanics_state" -> {
+                if (driving) mechanics.close(); // as the adapter: the app shows the dashboard
+                Map<String, Object> state = mechanics.state();
+                data[0] = state == null ? Map.of("gone", true) : state;
+                yield null;
+            }
+            case "mechanics_part" -> {
+                Map<String, Object> part = mechanics.part(String.valueOf(command.args().get("part")), speed == 0, menu);
+                data[0] = part;
+                yield part == null ? "No such part" : null;
+            }
+            case "mechanics_close" -> {
+                mechanics.close();
                 yield null;
             }
             case "build_stop" -> {

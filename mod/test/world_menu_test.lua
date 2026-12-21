@@ -99,10 +99,119 @@ check(getSoundManager == realSounds and setJoypadFocus == realFocus and getPlaye
 square = { getX = function() return 11 end, getY = function() return 20 end, getZ = function() return 0 end }
 check(B42.commands.menu_select(player, { menuId = dataV.menuId, optionId = slices[1].id }) == true and ran[1] == "lights",
   "choosing a slice runs it, even though the car moved")
+-- Another mod's part of the vehicle menu fails (a radio looked up in a table that isn't there).
+local gameMenu = ISVehicleMenu.showRadialMenu
+function ISVehicleMenu.showRadialMenu(playerObj)
+  gameMenu(playerObj)
+  local missing = nil
+  return missing["Base.RadioRed"]
+end
+local okE, _, dataE = B42.commands.world_menu(player, {})
+local kept = okE and dataE.options[1].children or {}
+check(#kept == 4 and kept[1].name == "Headlights On" and kept[1].enabled, "another mod's error: the slices before it stay")
+check(#kept == 4 and kept[4].enabled == false and kept[4].tooltip:find("Another mod") ~= nil, "and a greyed one carries the error")
+check(okE and B42.commands.menu_select(player, { menuId = dataE.menuId, optionId = kept[1].id }) == true and #ran == 2,
+  "a kept slice still runs")
+check(getSoundManager == realSounds and setJoypadFocus == realFocus and getPlayerRadialMenu() == realRadial
+  and JoypadState.players[1].id == "pad", "the game's functions are put back after an error too")
+function ISVehicleMenu.showRadialMenu() error("broken at once") end
+local okN, reasonN = B42.commands.world_menu(player, {})
+check(okN == false and reasonN:find("broken at once"), "an error before any slice: the reason, as before")
+ISVehicleMenu.showRadialMenu = gameMenu
+table.remove(ran)
+
 local _, _, dataV2 = B42.commands.world_menu(player, {})
 vehicle = nil
 local okV2, reasonV2 = B42.commands.menu_select(player, { menuId = dataV2.menuId, optionId = "1.3" })
 check(okV2 == false and reasonV2:find("no longer") and #ran == 1, "after getting out, the car's menu doesn't run")
+
+-- On foot next to a vehicle: the game's wheel for it, as a card with the world menu's own options -------
+local truck = { getScript = car.getScript, getId = function() return 7 end }
+local tank = { part = true, getVehicle = function() return truck end }
+function instanceof(o, class) return class == "VehiclePart" and type(o) == "table" and o.part == true end
+local prompts = { aPrompt = "Open Hood", aParams = { player, tank }, getInteractOptionsButtonObjects = function() return luaList(nearby) end }
+function getButtonPrompts() return prompts end
+local near = truck
+player.getUseableVehicle = function() return near end
+function ISVehicleMenu.getVehicleToInteractWith() return near end
+function ISVehicleMenu.getVehicleDisplayName() return "Franklin Valuline" end
+function ISVehicleMenu.onMechanic(p, v) table.insert(ran, v == truck and "mechanics" or "?") end
+function ISVehicleMenu.onAttachTrailer() end
+function ISVehicleMenu.onWash() end
+local function onAddGas() end
+local function getTextArgs(key) return key == "ContextMenu_Vehicle_AttachTrailer" and "Attach<br><br>to<br>" or key == "ContextMenu_Vehicle_AttachTrailer2" and "Attach Trailer" or key end
+getText = getTextArgs
+function ISVehicleMenu.showRadialMenu(playerObj)
+  local menu = getPlayerRadialMenu(0)
+  menu:clear()
+  menu:addSlice("Vehicle Mechanics", nil, ISVehicleMenu.onMechanic, playerObj, truck)
+  menu:addSlice("Add Gasoline", nil, onAddGas, playerObj, tank)
+  menu:addSlice("Attach<br><br>to<br>", nil, ISVehicleMenu.onAttachTrailer, playerObj, truck, "trailer", "trailer")
+  menu:addSlice("Attach<br>Van<br>to<br>Truck", nil, ISVehicleMenu.onAttachTrailer, playerObj, truck, "a", "b")
+  if menu:isEmpty() then return end
+  menu:addToUIManager()
+end
+local worldMenu = ISContextManager.getInstance().createWorldMenu
+ISContextManager = { getInstance = function() return { createWorldMenu = function(...)
+  local menu = worldMenu(...)
+  table.insert(menu.options, { name = "Add Gasoline (2 cans)", target = player, param1 = tank, onSelect = onAddGas })
+  table.insert(menu.options, { name = "Wash Vehicle", target = player, param1 = truck, onSelect = ISVehicleMenu.onWash, notAvailable = true })
+  return menu
+end } end }
+local okF, whyF, dataF = B42.commands.world_menu(player, {})
+check(okF, "next to a vehicle: a menu" .. (whyF and (": " .. whyF) or ""))
+local card = dataF.options[1]
+check(card.name == "Franklin Valuline" and card.key == "vehicle:7" and card.icon == "Item_EngineDoor", "a card for the vehicle, by the game's name for it")
+check(card.front == true, "in front: the interact button is about its hood")
+local names = {}
+for _, c in ipairs(card.children) do names[#names + 1] = c.name end
+check(table.concat(names, ", ") == "Vehicle Mechanics, Attach Trailer, Attach Van to Truck, Add Gasoline (2 cans), Wash Vehicle",
+  "the wheel's actions and the world menu's own, none twice: " .. table.concat(names, ", "))
+check(card.children[5].enabled == false, "a greyed one stays greyed")
+check(#dataF.options == 2 and dataF.options[2].name == "Sit on chair", "what isn't about the vehicle keeps its own place")
+check(B42.commands.menu_select(player, { menuId = dataF.menuId, optionId = card.children[1].id }) == true and ran[#ran] == "mechanics",
+  "an action runs with the vehicle")
+prompts.aPrompt = nil
+near = truck
+local _, _, dataG = B42.commands.world_menu(player, {})
+check(dataG.options[1].front == true, "no prompt, but standing at it: in front")
+player.getUseableVehicle = function() return nil end
+local _, _, dataH = B42.commands.world_menu(player, {})
+check(dataH.options[1].front == nil, "only nearby: not in front")
+nearby = {}
+local okI, _, dataI = B42.commands.world_menu(player, {})
+check(okI and #dataI.options == 1 and dataI.options[1].key == "vehicle:7", "nothing else around: still the vehicle")
+-- The car they were working on keeps its card, whichever way they face
+near = nil
+local reopened, reopens = {}, true
+local Menu = require("ZomboidDS/Adapters/B42Menu")
+local before = Menu.mechanics
+Menu.mechanics = { workedOn = function() return truck end,
+                   reopen = function(_, v) reopened[#reopened + 1] = v return reopens end }
+local interact = ISVehicleMenu.getVehicleToInteractWith
+local wheel = ISVehicleMenu.showRadialMenu
+function ISVehicleMenu.showRadialMenu(p) if ISVehicleMenu.getVehicleToInteractWith(p) then wheel(p) end end
+local okJ, _, dataJ = B42.commands.world_menu(player, {})
+check(okJ and dataJ.options[1].key == "vehicle:7" and dataJ.options[1].front == nil and #dataJ.options[1].children > 1,
+  "facing away from it: still its card, with its actions")
+check(ISVehicleMenu.getVehicleToInteractWith == interact, "the game's own function is back")
+local count = #ran
+B42.commands.menu_select(player, { menuId = dataJ.menuId, optionId = dataJ.options[1].children[1].id })
+check(#reopened == 1 and #ran == count, "Vehicle Mechanics during the job: open again at once")
+reopens = false
+_, _, dataJ = B42.commands.world_menu(player, {})
+B42.commands.menu_select(player, { menuId = dataJ.menuId, optionId = dataJ.options[1].children[1].id })
+check(#ran == count + 1 and ran[#ran] == "mechanics", "without a job: the game's walk to the hood")
+near = { getScript = car.getScript, getId = function() return 8 end }
+_, _, dataJ = B42.commands.world_menu(player, {})
+check(#dataJ.options == 2 and dataJ.options[1].key == "vehicle:8" and dataJ.options[2].key == "vehicle:7"
+  and dataJ.options[1].id ~= dataJ.options[2].id, "facing another car: a card for each")
+Menu.mechanics = before
+ISVehicleMenu.showRadialMenu = wheel
+near = nil
+check(B42.commands.world_menu(player, {}) == false, "walked away from it: nothing here")
+nearby = { chair }
+ISContextManager = { getInstance = function() return { createWorldMenu = worldMenu } end }
 
 -- "Here" follows the player while the app watches -----------------------------------
 local builds = 0

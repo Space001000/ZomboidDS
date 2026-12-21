@@ -22,7 +22,7 @@ local MAX_DEPTH = 4
 
 -- Only the latest menu of each kind is kept: the item menu (the app asks for a fresh one each time
 -- an item is tapped) and the world menu ("Here"), so one never invalidates the other.
-local menus = { item = nil, world = nil, health = nil, garment = nil, style = nil }
+local menus = { item = nil, world = nil, health = nil, garment = nil, style = nil, part = nil }
 local nextMenuId = 0
 
 --- The game's tooltips use rich-text tags (<RGB:1,0,0>, <LINE>, ...): keep only the text.
@@ -151,8 +151,9 @@ end
 --- Walks the menu (and its submenus) into plain tables for the app, storing each runnable option's
 --- call data in `calls` under its id ("3", "3.2", ...). Options whose function is in `skip` are left
 --- out, and so is a submenu left with nothing else. Top-level options in `pills` get `pill` = kind.
---- `all`, if given, gets the call data of every option, greyed ones too.
-local function snapshot(menu, calls, prefix, depth, skip, pills, all)
+--- `all`, if given, gets the call data of every option, greyed ones too. `read`, if given, turns a
+--- tooltip into `lines` (its colours kept) instead of the plain `tooltip`.
+local function snapshot(menu, calls, prefix, depth, skip, pills, all, read)
     local list = {}
     for index, option in ipairs(menu.options) do
         if option ~= nil and option.name ~= nil and not (skip and option.onSelect and skip[option.onSelect]) then
@@ -162,12 +163,16 @@ local function snapshot(menu, calls, prefix, depth, skip, pills, all)
                 entry.pill = pillOf(option, menu, pills, depth)
             end
             local toolTip = option.toolTip
-            entry.tooltip = plainText(toolTip and toolTip.description)
+            if read ~= nil then
+                entry.lines = toolTip and read(toolTip.description)
+            else
+                entry.tooltip = plainText(toolTip and toolTip.description)
+            end
 
             local subMenu = option.subOption ~= nil and depth < MAX_DEPTH and menu:getSubMenu(option.subOption) or nil
             local dropped = false
             if subMenu ~= nil then
-                entry.children = snapshot(subMenu, calls, id .. ".", depth + 1, skip, nil, all)
+                entry.children = snapshot(subMenu, calls, id .. ".", depth + 1, skip, nil, all, read)
                 entry.enabled = #entry.children > 0
                 dropped = skip ~= nil and #entry.children == 0 and #(subMenu.options or {}) > 0
             else
@@ -197,7 +202,9 @@ end
 --- doors, mechanics, sleep, exit). We let it build that menu into a recorder instead of the real
 --- radial menu, with its open sound and the controller focus switched off for that moment (Here
 --- rebuilds it every few seconds), and keep the slices: text, icon, and the function with its args.
-local function recordVehicleMenu(player)
+--- On foot the same function builds the wheel for the vehicle next to the player (showRadialMenuOutside),
+--- or for `about`, whichever way they face.
+local function recordVehicleMenu(player, about)
     local slices = {}
     local recorder = { sounds = {} }
     function recorder:addSlice(text, texture, fn, ...)
@@ -205,6 +212,7 @@ local function recordVehicleMenu(player)
         return {}
     end
     function recorder:isReallyVisible() return false end
+    function recorder:isEmpty() return #slices == 0 end
     function recorder:getWidth() return 0 end
     function recorder:getHeight() return 0 end
     local function nothing() end
@@ -220,7 +228,12 @@ local function recordVehicleMenu(player)
     getSoundManager = function() return { playUISound = nothing } end
     setJoypadFocus = nothing
     if joypads then joypads[slot] = nil end -- no focus grab, no "ignore aim until centred"
+    local interact = ISVehicleMenu.getVehicleToInteractWith
+    if about ~= nil then
+        ISVehicleMenu.getVehicleToInteractWith = function() return about end
+    end
     local ok, err = pcall(ISVehicleMenu.showRadialMenu, player)
+    ISVehicleMenu.getVehicleToInteractWith = interact
     getPlayerRadialMenu, getSoundManager, setJoypadFocus = saved.radial, saved.sounds, saved.focus
     if joypads then joypads[slot] = joypad end
     return ok, err, slices
@@ -417,7 +430,160 @@ local function markWorld(player, prompts, options, calls)
     end
 end
 
---- Returns true, nil, { menuId, options } or false, reason.
+--- The vehicle's name as the game says it (vans by their model, a burnt one as "Burnt <name>").
+local function vehicleName(vehicle)
+    local name = ISVehicleMenu and Util.call(ISVehicleMenu.getVehicleDisplayName, vehicle)
+    if name == nil then
+        local script = Util.try(Util.try(vehicle, "getScript"), "getName")
+        name = script and getText("IGUI_VehicleName" .. script)
+    end
+    return name or "Vehicle"
+end
+
+--- The slices of the vehicle's radial menu as options with ids `prefix`1, `prefix`2, ..., their calls
+--- in `calls`. A slice without a function is the game's reason why not (e.g. "Not tired enough"):
+--- greyed, with that text. Other mods add their slices by wrapping or replacing showRadialMenu. When
+--- one of them fails, the slices added up to then still work: they stay, with a greyed one that
+--- carries the error. Returns the options (none if there are no slices), and the error's reason.
+local lastVehicleError = nil -- logged once, not on every rebuild
+local function vehicleActions(player, prefix, calls, about)
+    local ok, err, slices = recordVehicleMenu(player, about)
+    local reason = nil
+    if not ok then
+        reason = "Could not read the vehicle menu: " .. tostring(err)
+        if reason ~= lastVehicleError then
+            lastVehicleError = reason
+            print("[ZomboidDS] " .. reason)
+        end
+    end
+    local children = {}
+    if slices[1] == nil then
+        return children, reason
+    end
+    for index, slice in ipairs(slices) do
+        local id = prefix .. index
+        -- The wheel breaks its lines with <br>. Without the names, "Attach<br><br>to<br>" (a trailer).
+        local text = string.gsub(tostring(slice.text), "<[bB][rR]>", " ")
+        if ISVehicleMenu.onAttachTrailer ~= nil and slice.fn == ISVehicleMenu.onAttachTrailer
+            and tostring(slice.text) == getText("ContextMenu_Vehicle_AttachTrailer", "", "") then
+            text = getText("ContextMenu_Vehicle_AttachTrailer2")
+        end
+        text = plainText(string.gsub(text, "%s+", " ")) or "?"
+        local entry = { id = id, name = text, icon = iconName(slice.texture), enabled = slice.fn ~= nil }
+        if slice.fn ~= nil then
+            local a = slice.args
+            calls[id] = { fn = slice.fn, target = a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11] }
+        else
+            entry.tooltip = text
+        end
+        children[#children + 1] = entry
+    end
+    if not ok then
+        children[#children + 1] = { id = prefix .. "error", name = "Some actions are missing", enabled = false,
+                                    tooltip = "Another mod's vehicle menu failed: " .. tostring(err) }
+    end
+    return children, reason
+end
+
+--- Set by the Mechanics module. workedOn(player): the vehicle they last had Mechanics open for, until
+--- they walk away from it. reopen(player, vehicle): opens it again at once if a job on it still runs.
+B42Menu.mechanics = { workedOn = function() return nil end, reopen = function() return false end }
+
+--- The vehicles that get a card on foot, the main one last: the one the game's wheel is about (the
+--- player stands at it, or faces it nearby), and the one they were working on. A job can leave them
+--- facing away from it, and turning back would stop the job.
+local function nearVehicles(player)
+    if ISVehicleMenu == nil or ISVehicleMenu.showRadialMenu == nil or ISVehicleMenu.getVehicleToInteractWith == nil then
+        return {}
+    end
+    local list = {}
+    local worked = B42Menu.mechanics.workedOn(player)
+    local near = Util.call(ISVehicleMenu.getVehicleToInteractWith, player)
+    if worked ~= nil and worked ~= near then
+        list[#list + 1] = worked
+    end
+    if near ~= nil then
+        list[#list + 1] = near
+    end
+    return list
+end
+
+--- Whether a call is about `vehicle`: it, or one of its parts, is among what the call passes.
+local function isAbout(call, vehicle)
+    local function is(value)
+        return value ~= nil and (value == vehicle
+            or (instanceof(value, "VehiclePart") and Util.try(value, "getVehicle") == vehicle))
+    end
+    if is(call.target) then
+        return true
+    end
+    for i = 1, 10 do
+        if is(call[i]) then
+            return true
+        end
+    end
+    return false
+end
+
+--- Adds a card for the vehicle next to the player to the world menu's `options`: the game's wheel
+--- (Vehicle Mechanics, Enter Vehicle, the door, hood or trunk you stand at, ...), and what the world
+--- menu itself has for it (add or siphon fuel with a choice of cans, wash, remove a wreck), which
+--- would otherwise be loose options. Where both have the same action, the world menu's stays: it says
+--- what is missing. `all`: the call data of every option, greyed ones too. `id`: the card's own.
+local function addVehicleCard(player, vehicle, id, prompts, options, calls, all)
+    local card = { id = id, name = vehicleName(vehicle), icon = "Item_EngineDoor", enabled = true,
+                   key = "vehicle:" .. tostring(Util.try(vehicle, "getId")) }
+    local own, functions, front = {}, {}, false
+    for index = #options, 1, -1 do
+        local entry = options[index]
+        local list = callsUnder(entry, all, {})
+        local about = list[1] ~= nil
+        for _, call in ipairs(list) do
+            about = about and isAbout(call, vehicle)
+        end
+        if about then
+            for _, call in ipairs(list) do
+                if call.fn ~= nil then functions[call.fn] = true end
+            end
+            entry.key, entry.front, entry.tray = nil, nil, nil
+            table.insert(own, 1, entry)
+            table.remove(options, index)
+        elseif entry.front then
+            front = true
+        end
+    end
+    card.children = {}
+    for _, action in ipairs((vehicleActions(player, id .. ".", calls, vehicle))) do
+        local call = calls[action.id]
+        if call == nil or not functions[call.fn] then
+            card.children[#card.children + 1] = action
+        end
+        if call ~= nil and call.fn == ISVehicleMenu.onMechanic then
+            -- The game walks to the hood first, after the job that runs now.
+            call.fn = function(...)
+                if not B42Menu.mechanics.reopen(player, vehicle) then
+                    ISVehicleMenu.onMechanic(...)
+                end
+            end
+        end
+    end
+    for _, entry in ipairs(own) do
+        card.children[#card.children + 1] = entry
+    end
+    if card.children[1] == nil then
+        return
+    end
+    -- In front: what the interact button is about, or the vehicle you stand at when that's nothing else.
+    local prompt = prompts.aPrompt ~= nil and prompts.aParams or {}
+    if isAbout({ target = prompt[1], prompt[2], prompt[3], prompt[4] }, vehicle) then
+        for _, entry in ipairs(options) do entry.front = nil end
+        card.front = true
+    elseif not front and Util.try(player, "getUseableVehicle") == vehicle then
+        card.front = true
+    end
+    table.insert(options, 1, card)
+end
+
 --- The id for a new world (or vehicle) menu: the last one's if its options are the same (standing
 --- still), so the app sees no change; else a new one. Compared in Java when the bridge can (walking the
 --- options in Lua cost as much as copying them); else with a Signature, returned to keep for next time.
@@ -449,27 +615,33 @@ function B42Menu.openWorld(player)
         return B42Menu.openVehicle(player, vehicle)
     end
     local objects = prompts:getInteractOptionsButtonObjects(nil)
-    if objects == nil or objects:isEmpty() then
-        return false, "Nothing to do here"
-    end
     local square = player:getCurrentSquare()
-    local x = isoToScreenX(playerNum, square:getX(), square:getY(), square:getZ())
-    local y = isoToScreenY(playerNum, square:getX(), square:getY(), square:getZ())
-
-    local menu = ISContextManager.getInstance().createWorldMenu(playerNum, nil, objects.items, x, y)
-    if menu == nil then
+    local calls, options, all = {}, {}, {}
+    if objects ~= nil and not objects:isEmpty() then
+        local x = isoToScreenX(playerNum, square:getX(), square:getY(), square:getZ())
+        local y = isoToScreenY(playerNum, square:getX(), square:getY(), square:getZ())
+        local menu = ISContextManager.getInstance().createWorldMenu(playerNum, nil, objects.items, x, y)
+        if menu ~= nil then
+            local ok, read = pcall(snapshot, menu, calls, "", 1, nil, nil, all)
+            menu:hideAndChildren() -- same tick as createWorldMenu, so it never shows on the top screen
+            if not ok then
+                return false, "Could not read the game's menu: " .. tostring(read)
+            end
+            options = read
+            local marked, err = pcall(markWorld, player, prompts, options, all)
+            if not marked then
+                print("[ZomboidDS] Here: could not mark the world menu: " .. tostring(err))
+            end
+        end
+    end
+    for index, near in ipairs(nearVehicles(player)) do
+        local added, failed = pcall(addVehicleCard, player, near, "v" .. index, prompts, options, calls, all)
+        if not added then
+            print("[ZomboidDS] Here: could not add the vehicle: " .. tostring(failed))
+        end
+    end
+    if options[1] == nil then
         return false, "Nothing to do here"
-    end
-    local calls = {}
-    local all = {}
-    local ok, options = pcall(snapshot, menu, calls, "", 1, nil, nil, all)
-    menu:hideAndChildren() -- same tick as createWorldMenu, so it never shows on the top screen
-    if not ok then
-        return false, "Could not read the game's menu: " .. tostring(options)
-    end
-    local marked, err = pcall(markWorld, player, prompts, options, all)
-    if not marked then
-        print("[ZomboidDS] Here: could not mark the world menu: " .. tostring(err))
     end
 
     local id, signature = worldMenuId(options)
@@ -479,36 +651,17 @@ function B42Menu.openWorld(player)
 end
 
 --- "Here" in a vehicle: the vehicle's radial menu (see recordVehicleMenu), as one card named after
---- the vehicle with its slices as actions. A slice without a function is the game's reason why not
---- (e.g. "Not tired enough"): greyed, with that text. Returns true, nil, { menuId, options } or false, reason.
+--- the vehicle with its slices as actions. Returns true, nil, { menuId, options } or false, reason.
 function B42Menu.openVehicle(player, vehicle)
     if ISVehicleMenu == nil or ISVehicleMenu.showRadialMenu == nil then
         return false, "The game's vehicle menu is not available"
     end
-    local ok, err, slices = recordVehicleMenu(player)
-    if not ok then
-        return false, "Could not read the vehicle menu: " .. tostring(err)
+    local calls = {}
+    local children, reason = vehicleActions(player, "1.", calls)
+    if children[1] == nil then
+        return false, reason or "Nothing to do here"
     end
-    if #slices == 0 then
-        return false, "Nothing to do here"
-    end
-    local calls, children = {}, {}
-    for index, slice in ipairs(slices) do
-        local id = "1." .. index
-        local text = plainText(tostring(slice.text)) or "?"
-        local entry = { id = id, name = text, icon = iconName(slice.texture), enabled = slice.fn ~= nil }
-        if slice.fn ~= nil then
-            local a = slice.args
-            calls[id] = { fn = slice.fn, target = a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11] }
-        else
-            entry.tooltip = text
-        end
-        children[#children + 1] = entry
-    end
-    local script = Util.try(vehicle, "getScript")
-    local name = Util.try(script, "getName")
-    name = name and getText("IGUI_VehicleName" .. name) or "Vehicle"
-    local options = { { id = "1", name = name, enabled = true, children = children } }
+    local options = { { id = "1", name = vehicleName(vehicle), enabled = true, children = children } }
 
     local id, signature = worldMenuId(options)
     menus.world = { id = id, created = getTimestampMs(), calls = calls, signature = signature, vehicle = vehicle }
@@ -657,6 +810,41 @@ function B42Menu.openStyle(player, kind)
     return true, nil, { menuId = menus.style.id, options = options }
 end
 
+--- The Mechanics window's menu for a part of the car (install with each item at hand, uninstall,
+--- repair, inflate, ...: 42.23 ISVehicleMechanics:doPartContextMenu). `window` stands in for that
+--- window, `read` keeps the tooltips' lines, and the menu stays good for as long as `valid()` says.
+--- Other mods add their options by wrapping doPartContextMenu: when one fails, the options before it
+--- stay. Returns true, nil, { menuId, options } or false, reason.
+function B42Menu.openPart(player, window, part, read, valid)
+    if isPaused() then
+        return false, "The game is paused"
+    end
+    local joypad = JoypadState and JoypadState.players[player:getPlayerNum() + 1]
+    local focusBefore = joypad and joypad.focus
+    window.context = false -- not the window's own last menu
+    local built, err = pcall(function() window:doPartContextMenu(part, 0, 0) end)
+    if not built then
+        print("[ZomboidDS] Mechanics: the part's menu failed: " .. tostring(err))
+    end
+    local menu = window.context
+    if not menu then
+        return false, player:getVehicle() and "Get out of the vehicle first" or "The game has no menu for this part"
+    end
+    local calls = {}
+    local ok, options = pcall(snapshot, menu, calls, "", 1, nil, nil, nil, read)
+    menu:hideAndChildren() -- same tick as the game built it, so it never shows on the top screen
+    if joypad and joypad.focus ~= focusBefore then
+        joypad.focus = focusBefore
+        if updateJoypadFocus then updateJoypadFocus(joypad) end
+    end
+    if not ok then
+        return false, "Could not read the game's menu: " .. tostring(options)
+    end
+    nextMenuId = nextMenuId + 1
+    menus.part = { id = "m" .. nextMenuId, created = getTimestampMs(), calls = calls, valid = valid }
+    return true, nil, { menuId = menus.part.id, options = options }
+end
+
 --- Runs option `args.optionId` of menu `args.menuId`, like clicking it in the game.
 --- `findItem(id)` says whether the item is still within reach (default: in the player's inventory).
 function B42Menu.select(player, args, findItem)
@@ -668,8 +856,9 @@ function B42Menu.select(player, args, findItem)
     end
     local menu = slot and menus[slot]
     -- Item and health menus expire; a world or vehicle menu stays valid while the player stays put
-    -- (or in the vehicle; checked below).
-    if menu == nil or (not menu.world and not menu.vehicle and getTimestampMs() - menu.created > MENU_TTL_MS) then
+    -- (or in the vehicle; checked below), a car part's while its panel is open.
+    if menu == nil or (menu.valid ~= nil and not menu.valid())
+        or (not menu.world and not menu.vehicle and not menu.valid and getTimestampMs() - menu.created > MENU_TTL_MS) then
         return false, "This menu is out of date; tap the item again"
     end
     local call = menu.calls[tostring(args.optionId)]

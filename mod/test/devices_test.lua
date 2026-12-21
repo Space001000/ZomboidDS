@@ -247,4 +247,30 @@ check(select(3, B42.commands.device_state(player, {})).gone, "radio taken out of
 appThere = false
 ISRadioWindow.activate(player, tv)
 check(gameWindow == tv, "without the app: the game's window")
+appThere = true
+
+-- A mod with its own window for its players (as True Music): the panel, and a way to that window
+check(r.window == nil and B42.commands.device_control ~= nil, "the game's own window: nothing to offer")
+hand, gameWindow, shown = nil, nil, nil
+check(ISRadioWindow.activate(player, radio) == "window" and gameWindow == radio and shown == nil,
+  "not in your hands, where the panel would close at once: the window, with what it returns")
+hand = radio
+ISRadioWindow.activate(player, radio)
+gameWindow = nil
+check(B42.commands.device_control(player, { control = "window" }) == true and gameWindow == radio, "the panel's button opens the window")
+check(not B42.commands.device_state(player, {}), "and the panel is closed")
+check(radioData.on ~= nil, "without switching it off")
+local Devices = require("ZomboidDS/Adapters/B42/Devices")
+local file = "C:/Zomboid/mods/music/42/media/lua/client/RadioCom/ISTCRadioWindow.lua"
+function getFilenameOfClosure() return file end
+local function offers(path)
+  file = path
+  ISRadioWindow = { activate = function() end }
+  Devices.redirect(function() return true end)
+  ISRadioWindow.activate(player, radio)
+  return select(3, B42.commands.device_state(player, {})).window == true
+end
+check(offers(file), "a mod's function: the panel offers its window")
+check(offers("D:\\mods\\radio\\42\\media\\lua\\client\\RadioCom\\ISRadioWindow.lua"), "also when it replaces the game's file")
+check(not offers("C:\\Steam\\ProjectZomboid\\media\\lua\\client\\RadioCom\\ISRadioWindow.lua"), "the game's: no button")
 print("ALL LUA CHECKS PASSED")

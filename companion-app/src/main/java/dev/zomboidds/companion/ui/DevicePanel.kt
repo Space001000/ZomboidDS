@@ -153,7 +153,7 @@ internal fun BoxScope.DevicePanel(devices: Devices, iconUrl: (String) -> String,
         scope.launch {
             val result = devices.deviceControl(control)
             if (result is CommandResult.Failed) message = result.reason
-            reload++
+            if (control == DeviceControl.ModWindow && result !is CommandResult.Failed) onClose() else reload++
         }
     }
     var tuning by remember { mutableStateOf(false) }
@@ -189,32 +189,38 @@ internal fun BoxScope.DevicePanel(devices: Devices, iconUrl: (String) -> String,
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Controls(d, iconUrl, act, targets, dragging, dragAt, onTune = { tuning = true })
                             }
-                            Drawer(d.drawer, d, iconUrl, Modifier.width(196.dp).fillMaxHeight(),
-                                onInsert = { item, from ->
-                                    // A tap flies the item into its slot, like a drag would put it there.
-                                    if (dragging == null) scope.launch {
-                                        // The row's middle onto the slot's middle (the row is drawn around the finger).
-                                        val target = targets.rects[item.fits]?.center?.let { it - rowMiddle + FingerOnRow }
-                                        if (target != null) {
-                                            dragging = item
-                                            Animatable(from, Offset.VectorConverter).animateTo(target, tween(260, easing = FastOutSlowInEasing)) {
-                                                dragAt = value
+                            Column(Modifier.width(196.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Drawer(d.drawer, d, iconUrl, Modifier.weight(1f).fillMaxWidth(),
+                                    onInsert = { item, from ->
+                                        // A tap flies the item into its slot, like a drag would put it there.
+                                        if (dragging == null) scope.launch {
+                                            // The row's middle onto the slot's middle (the row is drawn around the finger).
+                                            val target = targets.rects[item.fits]?.center?.let { it - rowMiddle + FingerOnRow }
+                                            if (target != null) {
+                                                dragging = item
+                                                Animatable(from, Offset.VectorConverter).animateTo(target, tween(260, easing = FastOutSlowInEasing)) {
+                                                    dragAt = value
+                                                }
+                                                targets.landing = item.fits
+                                                delay(120) // the slot lights up as it lands
+                                                targets.landing = null
                                             }
-                                            targets.landing = item.fits
-                                            delay(120) // the slot lights up as it lands
-                                            targets.landing = null
+                                            act(DeviceControl.Insert(item.id))
+                                            dragging = null
                                         }
-                                        act(DeviceControl.Insert(item.id))
+                                    },
+                                    onDrag = { item, at -> dragging = item; dragAt = at },
+                                    onDrop = { item ->
+                                        // Once per drag: the row leaving the list after the insert ends its gesture again.
+                                        if (dragging == item && targets.rects[item.fits]?.contains(dragAt) == true) act(DeviceControl.Insert(item.id))
                                         dragging = null
-                                    }
-                                },
-                                onDrag = { item, at -> dragging = item; dragAt = at },
-                                onDrop = { item ->
-                                    // Once per drag: the row leaving the list after the insert ends its gesture again.
-                                    if (dragging == item && targets.rects[item.fits]?.contains(dragAt) == true) act(DeviceControl.Insert(item.id))
-                                    dragging = null
-                                },
-                            )
+                                    },
+                                )
+                                // What a mod adds that isn't the game's (its own tapes) is only in the mod's window.
+                                if (d.modWindow) {
+                                    OutlinedButton(onClick = { act(DeviceControl.ModWindow) }, Modifier.fillMaxWidth().height(40.dp)) { Text("Open in the game") }
+                                }
+                            }
                         }
                     }
                 }

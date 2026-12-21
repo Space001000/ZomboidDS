@@ -290,7 +290,7 @@ private fun DetailsList(loaded: ItemMenuResult?) {
 }
 
 /** The game's red-to-green, in the app's colours. */
-private fun toneColor(tone: Float) = lerp(Danger, Good, tone)
+internal fun toneColor(tone: Float) = lerp(Danger, Good, tone)
 
 /** "Sharpness ▬▬▬──", "Encumbrance 2.4 (3.0 unequipped)", or a line of text. */
 @Composable

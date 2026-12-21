@@ -353,8 +353,9 @@ class ProtocolV1Test {
     fun `crafting replies become the recipe list and a recipe's details`() {
         val list = (ProtocolV1.decode(fixture("craft_list_result.json")) as ProtocolV1.ServerMessage.Reply)
             .let { ProtocolV1.recipeList(it.data) }
-        assertEquals(listOf("Rip Clothing", "Crude Stone Axe"), list.recipes.map { it.name })
-        assertEquals(listOf(true, false), list.recipes.map { it.canCraft })
+        assertEquals(listOf("Rip Clothing", "Crude Stone Axe", "Log Sled"), list.recipes.map { it.name })
+        assertEquals(listOf(true, false, false), list.recipes.map { it.canCraft })
+        assertEquals(listOf(true, false, true), list.recipes.map { it.unlocked })
         assertEquals("Assembly", list.categories[1].name)
         val axe = (ProtocolV1.decode(fixture("craft_recipe_result.json")) as ProtocolV1.ServerMessage.Reply)
             .let { ProtocolV1.recipeDetails(it.data) }
@@ -362,7 +363,8 @@ class ProtocolV1Test {
         assertEquals(5, axe.inputs[2].others)
         assertEquals("Stone Axe", axe.outputs.single().name)
         assertEquals(false, axe.skills.single().ok)
-        assertEquals(23, axe.seconds)
+        assertEquals(2, axe.seconds)
+        assertEquals(listOf(dev.zomboidds.companion.domain.RecipeBlocker.SURFACE), axe.blockers)
     }
 
     @Test
@@ -556,6 +558,7 @@ class ProtocolV1Test {
     fun `a radio in your hand on batteries`() {
         val radio = deviceFixture("device_state_radio.json")
         assertEquals(DeviceWhere.HAND, radio.where)
+        assertTrue(radio.modWindow)
         assertEquals(DeviceBattery(0.63f, true), radio.battery)
         assertEquals(88000..108000, radio.range)
         assertEquals("NNR Radio", radio.presets[1].name)
@@ -702,5 +705,39 @@ class ProtocolV1Test {
         assertEquals("""{"control":"channel","value":201}""", ProtocolV1.deviceControlRequest(DeviceControl.Channel(201)).args.toString())
         assertEquals("""{"control":"insert","itemId":503}""", ProtocolV1.deviceControlRequest(DeviceControl.Insert(503)).args.toString())
         assertEquals("""{"control":"mic","value":true}""", ProtocolV1.deviceControlRequest(DeviceControl.Microphone(true)).args.toString())
+    }
+
+    @Test
+    fun `Vehicle Mechanics opens its panel`() {
+        assertEquals(GameEvent.ShowMechanics, (ProtocolV1.decode(fixture("show_mechanics.json")) as ProtocolV1.ServerMessage.Event).event)
+    }
+
+    @Test
+    fun `a car's parts and picture`() {
+        val car = ProtocolV1.carState(reply("mechanics_state.json"))
+        assertEquals("Chevalier Nyala", car.name)
+        assertEquals(380, car.power)
+        assertEquals("Under Hood", car.categories.first().name)
+        assertEquals(43, car.part("Battery")?.left)
+        val missing = car.part("TireRearRight")!!
+        assertTrue(missing.missing && missing.condition == 0)
+        assertEquals("4door_base", car.picture?.base)
+        assertEquals("TireFrontLeft", car.picture?.partAt(66f, 200f, 30f))
+        assertNull(car.picture?.parts?.first { it.id == "HeadlightLeft" }?.box)
+        assertNull(car.job)
+    }
+
+    @Test
+    fun `a car part's details and menu`() {
+        val part = ProtocolV1.partDetails(reply("mechanics_part.json"))
+        assertEquals("Tire Pressure: 12 / 35", part.details[2].text)
+        assertEquals(1f, part.details[2].tone)
+        assertNull(part.details[0].tone)
+        assertEquals(2, part.info.size)
+        val menu = part.menu!!
+        assertEquals("m12", menu.menuId)
+        assertEquals(listOf("Uninstall", "Inflate Tire", "Deflate Tire"), menu.actions.map { it.name })
+        assertTrue(menu.actions[0].enabled && !menu.actions[1].enabled)
+        assertEquals("Tire Pump 0/1", menu.actions[1].needs.single().text)
     }
 }

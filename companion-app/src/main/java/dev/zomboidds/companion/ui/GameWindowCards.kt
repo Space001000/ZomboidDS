@@ -343,7 +343,7 @@ private fun ExerciseSide(
 
 /** > >> >>>: play, fast and faster, as the game's speed buttons; the current one filled. */
 @Composable
-private fun SpeedSteps(current: GameSpeed, onSpeed: (GameSpeed) -> Unit) {
+internal fun SpeedSteps(current: GameSpeed, onSpeed: (GameSpeed) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(GameSpeed.PLAY to ">", GameSpeed.FAST to ">>", GameSpeed.FASTER to ">>>").forEach { (speed, label) ->
             val on = speed == current

@@ -67,7 +67,8 @@ class DevTools(private val gateway: GameGateway) {
                             scope.launch {
                                 val reply = gateway.command("dev_kit", buildJsonObject { put("kit", kit.id) })
                                 message = when (reply) {
-                                    is Fetched.Ready -> "${kit.name} kit given"
+                                    is Fetched.Ready -> (reply.value as? JsonObject)?.get("message")?.jsonPrimitive?.content
+                                        ?: "${kit.name} kit given"
                                     is Fetched.Failed -> reply.reason
                                 }
                             }

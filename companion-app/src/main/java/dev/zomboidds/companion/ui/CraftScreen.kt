@@ -51,16 +51,15 @@ import kotlinx.coroutines.launch
  * [changes]: anything that changes what's in reach (inventory, containers); the list follows it.
  */
 @Composable
-fun CraftScreen(crafting: Crafting, iconUrl: (String) -> String, changes: Any?) {
+fun CraftScreen(crafting: Crafting, iconUrl: (String) -> String, changes: Any?, filter: RecipeFilterState) {
     var list by remember { mutableStateOf<Fetched<RecipeList>?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(changes, reload) {
         if (list != null) delay(500) // several changes in a row (a craft, a transfer): ask once
         list = crafting.recipes()
     }
-    var canMakeOnly by rememberSaveable { mutableStateOf(true) }
-    var category by rememberSaveable { mutableStateOf<String?>(null) }
-    var search by rememberSaveable { mutableStateOf("") }
+    val show = filter.show
+    val search = filter.search
     var searching by rememberSaveable { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -77,25 +76,34 @@ fun CraftScreen(crafting: Crafting, iconUrl: (String) -> String, changes: Any?) 
             is Fetched.Failed -> FailedRow(result.reason, "Retry") { reload++ }
             is Fetched.Ready -> {
                 val recipes = result.value.recipes
-                val shown = recipes.filter {
-                    (!canMakeOnly || it.canCraft) && (category == null || it.category == category) && matchesSearch(it.name, search)
+                // A category that has no recipes now has no chip to turn off either.
+                val category = filter.category?.takeIf { id -> result.value.categories.any { it.id == id } }
+                val hasUnlocked = recipes.any { it.unlocked != null }
+                val matching = recipes.filter { (category == null || it.category == category) && matchesSearch(it.name, search) }
+                val shown = when (show) {
+                    RecipeShow.CAN_MAKE -> matching.filter { it.canCraft }
+                    RecipeShow.UNLOCKED -> matching.filter { it.unlocked != false }
+                    RecipeShow.ALL -> matching
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(PaneSpacing)) {
                     if (searching) {
-                        SearchBar(search, onClose = { search = ""; searching = false })
+                        SearchBar(search, onClose = { filter.search = ""; searching = false })
                     } else {
-                        RecipeFilters("Can make", canMakeOnly, { canMakeOnly = it }, result.value.categories, category, { category = it },
-                            search = search, onSearch = { searching = true })
+                        RecipeFilters("Can make", filter, hasUnlocked, result.value.categories, category, onSearch = { searching = true })
                     }
                     Text(
-                        if (canMakeOnly) "You can make ${shown.size} of ${recipes.count { (category == null || it.category == category) && matchesSearch(it.name, search) }}"
-                        else "${shown.size} recipes",
+                        when (show) {
+                            RecipeShow.CAN_MAKE -> "You can make ${shown.size} of ${matching.size}"
+                            RecipeShow.UNLOCKED -> "You have the skills for ${shown.size} of ${matching.size}"
+                            RecipeShow.ALL -> "${shown.size} recipes"
+                        },
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     message?.let { Text(it, color = ErrorText, style = MaterialTheme.typography.bodySmall) }
                     if (shown.isEmpty()) {
                         Text(
-                            if (canMakeOnly) "Nothing you can make with what's in reach. Turn off \"Can make\" to see the rest."
+                            if (show == RecipeShow.CAN_MAKE) "Nothing you can make with what's in reach. Turn off \"Can make\" to see the rest."
+                            else if (show == RecipeShow.UNLOCKED) "Nothing here you have the skills for. Turn off \"Unlocked\" to see the rest."
                             else if (search.isNotBlank()) "No recipe called \"${search.trim()}\" here."
                             else "No recipes here.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -117,13 +125,18 @@ fun CraftScreen(crafting: Crafting, iconUrl: (String) -> String, changes: Any?) 
             }
         }
         if (searching && selectedId == null) {
-            SearchKeyboard(search, { search = it }, onDone = { searching = false })
+            SearchKeyboard(search, { filter.search = it }, onDone = { searching = false })
         }
         selectedId?.let { id ->
             RecipePanel(
                 crafting, id, iconUrl, changes,
                 onCrafted = { failure ->
                     if (failure == null) selectedId = null else message = failure
+                },
+                onCanCraft = { can ->
+                    // It changed while the list stood still (you walked up to a table): ask for the list again.
+                    val listed = (list as? Fetched.Ready)?.value?.recipes?.firstOrNull { it.id == id }
+                    if (listed != null && listed.canCraft != can) reload++
                 },
                 onClose = { selectedId = null },
             )
@@ -157,10 +170,18 @@ private fun BoxScope.RecipePanel(
     iconUrl: (String) -> String,
     changes: Any?,
     onCrafted: (failure: String?) -> Unit,
+    onCanCraft: (Boolean) -> Unit,
     onClose: () -> Unit,
 ) = BottomPanel(onDismiss = onClose) {
     // Fetched again when what's in reach changes, so the ✓ / ✗ stay true.
-    val details by produceState<Fetched<RecipeDetails>?>(null, id, changes) { value = crafting.recipe(id) }
+    // While a surface or light is missing, every 2 s too: walking to a table changes nothing in reach.
+    val details by produceState<Fetched<RecipeDetails>?>(null, id, changes) {
+        value = crafting.recipe(id)
+        while ((value as? Fetched.Ready)?.value?.blockers.orEmpty().isNotEmpty()) {
+            delay(2_000)
+            value = crafting.recipe(id)
+        }
+    }
     val scope = rememberCoroutineScope()
     when (val result = details) {
         null -> LoadingRow("Loading the recipe...")
@@ -168,6 +189,8 @@ private fun BoxScope.RecipePanel(
         is Fetched.Ready -> {
             val recipe = result.value
             var count by remember(recipe.id) { mutableIntStateOf(1) }
+            val canCraft = recipe.canCraft && recipe.blockers.isEmpty()
+            LaunchedEffect(recipe.canCraft) { onCanCraft(recipe.canCraft) }
             RecipeHeader(recipe.icon, recipe.name, recipe, iconUrl, onClose)
             HorizontalDivider()
             RecipeInputs("Ingredients", recipe, iconUrl)
@@ -182,13 +205,13 @@ private fun BoxScope.RecipePanel(
             }
             val missing = recipe.missing
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (recipe.canCraft && recipe.max > 1) {
+                if (canCraft && recipe.max > 1) {
                     OutlinedButton(onClick = { count = (count - 1).coerceAtLeast(1) }, enabled = count > 1) { Text("−") }
                     Text("$count", style = MaterialTheme.typography.titleMedium)
                     OutlinedButton(onClick = { count = (count + 1).coerceAtMost(recipe.max) }, enabled = count < recipe.max) { Text("+") }
                 }
                 Button(
-                    enabled = recipe.canCraft && recipe.max > 0,
+                    enabled = canCraft && recipe.max > 0,
                     onClick = {
                         scope.launch {
                             val craft = crafting.craft(recipe.id, count)

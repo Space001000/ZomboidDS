@@ -163,6 +163,7 @@ final class MockDevices {
         if (d.where != null) s.put("where", d.where);
         s.put("on", d.on);
         if (d.tv) s.put("tv", true);
+        else s.put("window", true); // as with a mod that has its own window for radios
         s.put("volume", d.volume);
         s.put("channel", d.channel);
         if (STATIONS.containsKey(d.channel)) s.put("channelName", STATIONS.get(d.channel));
@@ -274,6 +275,7 @@ final class MockDevices {
                 if (d.min == null || f < d.min || f > d.max) return "Out of range";
                 if (d.presets.stream().noneMatch(p -> ((Number) p.get("frequency")).intValue() == f)) preset(d, f);
             }
+            case "window" -> open = null;
             default -> {
                 return "Unknown control";
             }

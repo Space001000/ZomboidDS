@@ -21,7 +21,15 @@ sealed interface Fetched<out T> {
 
 data class RecipeList(val recipes: List<RecipeSummary>, val categories: List<RecipeCategory>)
 
-data class RecipeSummary(val id: String, val name: String, val icon: String?, val category: String?, val canCraft: Boolean)
+data class RecipeSummary(
+    val id: String,
+    val name: String,
+    val icon: String?,
+    val category: String?,
+    val canCraft: Boolean,
+    /** The skills are there, whatever is in reach; null when the mod doesn't say (before 0.31). */
+    val unlocked: Boolean? = null,
+)
 
 /** [id] as the recipes name it ("Tailoring"), [name] as the game shows it. */
 data class RecipeCategory(val id: String, val name: String)
@@ -39,7 +47,14 @@ data class RecipeDetails(
     val inputs: List<RecipeInput>,
     val outputs: List<RecipeOutput>,
     val skills: List<RecipeSkill>,
+    val blockers: List<RecipeBlocker> = emptyList(),
 )
+
+/** What keeps the player from crafting besides what a recipe asks for; [missing] is its word in "Missing: ...". */
+enum class RecipeBlocker(val missing: String, val message: String) {
+    SURFACE("a surface", "Needs a surface: stand next to a table or counter"),
+    DARK("light", "It's too dark to craft"),
+}
 
 /**
  * An ingredient: [name] and [icon] of the item the player has for it (else one that would do),
@@ -56,9 +71,10 @@ data class RecipeInput(
     val unit: String? = null,
 )
 
-/** The names of the ingredients and skills that fall short. */
+/** What falls short: ingredients and skills by name, then what else is in the way. */
 val RecipeDetails.missing: List<String>
-    get() = inputs.filter { !it.ok }.map { it.name } + skills.filter { !it.ok }.map { it.name }
+    get() = inputs.filter { !it.ok }.map { it.name } + skills.filter { !it.ok }.map { it.name } +
+        blockers.map { it.missing }
 
 data class RecipeOutput(val name: String, val icon: String?, val amount: Float, val unit: String? = null)
 

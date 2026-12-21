@@ -13,6 +13,7 @@
      "icon": "Build_BarricadeWindow_Bars",
      "category": "Barricades",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -24,6 +25,7 @@
      "icon": "Build_BarricadeWindow_Sheet",
      "category": "Barricades",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -126,6 +128,7 @@
      "icon": "Build_DoubleWoodGate",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 4
@@ -137,6 +140,7 @@
      "icon": "Build_DoorframeLogs",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "LogDoorFrame",
      "level": 1,
      "version": "Poor",
@@ -155,6 +159,7 @@
      "icon": "Build_StairsLogs",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -173,6 +178,7 @@
      "icon": "Build_WindowframeLogs",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "LogWindowFrame",
      "level": 1,
      "version": "Poor",
@@ -198,6 +204,7 @@
      "icon": "Build_DoorWood",
      "category": "Carpentry",
      "canBuild": false,
+     "unlocked": false,
      "group": "WoodenDoor",
      "level": 3,
      "version": "Good",
@@ -213,6 +220,7 @@
      "icon": "Build_DoorWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodenDoor",
      "level": 2,
      "version": "Poor",
@@ -228,6 +236,7 @@
      "icon": "Build_DoorWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodenDoor",
      "level": 1,
      "version": "Shoddy",
@@ -243,6 +252,7 @@
      "icon": "Build_DoorframeWood",
      "category": "Carpentry",
      "canBuild": false,
+     "unlocked": false,
      "group": "WoodDoorFrame",
      "level": 3,
      "version": "Good",
@@ -258,6 +268,7 @@
      "icon": "Build_DoorframeWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodDoorFrame",
      "level": 2,
      "version": "Poor",
@@ -273,6 +284,7 @@
      "icon": "Build_DoorframeWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodDoorFrame",
      "level": 1,
      "version": "Shoddy",
@@ -288,6 +300,7 @@
      "icon": "Build_FenceWood",
      "category": "Carpentry",
      "canBuild": false,
+     "unlocked": false,
      "group": "WoodFence",
      "level": 3,
      "version": "Good",
@@ -303,6 +316,7 @@
      "icon": "Build_FenceWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodFence",
      "level": 2,
      "version": "Poor",
@@ -318,6 +332,7 @@
      "icon": "Build_FenceWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodFence",
      "level": 1,
      "version": "Shoddy",
@@ -333,6 +348,7 @@
      "icon": "Build_DoorFenceWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -344,6 +360,7 @@
      "icon": "Build_FloorTileWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodFloor",
      "level": 3,
      "version": "Good",
@@ -359,6 +376,7 @@
      "icon": "Build_FloorTileWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodFloor",
      "level": 2,
      "version": "Poor",
@@ -374,6 +392,7 @@
      "icon": "Build_FloorTileWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodFloor",
      "level": 1,
      "version": "Shoddy",
@@ -389,6 +408,7 @@
      "icon": "Build_WoodPole_Tall",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 2
@@ -400,6 +420,7 @@
      "icon": "Build_WallWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodenWall",
      "level": 1,
      "version": "Shoddy",
@@ -415,6 +436,7 @@
      "icon": "Build_WallframeWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 2
@@ -426,6 +448,7 @@
      "icon": "Build_WindowframeWood",
      "category": "Carpentry",
      "canBuild": false,
+     "unlocked": false,
      "group": "WoodenWindowFrame",
      "level": 3,
      "version": "Good",
@@ -441,6 +464,7 @@
      "icon": "Build_WindowframeWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodenWindowFrame",
      "level": 2,
      "version": "Poor",
@@ -456,6 +480,7 @@
      "icon": "Build_WindowframeWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodenWindowFrame",
      "level": 1,
      "version": "Shoddy",
@@ -471,6 +496,7 @@
      "icon": "Build_StairsWood",
      "category": "Carpentry",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Carpentry",
       "level": 6
@@ -482,6 +508,7 @@
      "icon": "Build_WallWood",
      "category": "Carpentry",
      "canBuild": false,
+     "unlocked": true,
      "group": "WoodenWall",
      "level": 3,
      "version": "Good",
@@ -497,6 +524,7 @@
      "icon": "Build_WallWood",
      "category": "Carpentry",
      "canBuild": true,
+     "unlocked": true,
      "group": "WoodenWall",
      "level": 2,
      "version": "Poor",
@@ -512,6 +540,7 @@
      "icon": "Build_ButcherHook",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -523,6 +552,7 @@
      "icon": "Build_Coop",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -534,6 +564,7 @@
      "icon": "Build_Coop2",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -552,6 +583,7 @@
      "icon": "Build_Composter",
      "category": "Farming",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Carpentry",
       "level": 6
@@ -563,6 +595,7 @@
      "icon": "Build_Composter",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -574,6 +607,7 @@
      "icon": "Build_HeckleComb",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -592,6 +626,7 @@
      "icon": "Build_HerbDryerLarge",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 1
@@ -603,6 +638,7 @@
      "icon": "Build_TroughWoodLong",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -621,6 +657,7 @@
      "icon": "Build_TroughMetal",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -632,6 +669,7 @@
      "icon": "Build_RippleComb",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -643,6 +681,7 @@
      "icon": "Build_ScutchingBoard",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 2
@@ -654,6 +693,7 @@
      "icon": "Build_TroughWoodShort",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 1
@@ -665,6 +705,7 @@
      "icon": "Build_LoomSimple",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -690,6 +731,7 @@
      "icon": "Build_DryingFrameSmall",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 1
@@ -701,6 +743,7 @@
      "icon": "Build_HerbDryerSmall",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 1
@@ -719,6 +762,7 @@
      "icon": "Build_SpinningWheel",
      "category": "Farming",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 5
@@ -737,6 +781,7 @@
      "icon": "Build_Bed",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 4
@@ -748,6 +793,7 @@
      "icon": "Build_CabinetMetal",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Metal_LockerBig",
      "level": 2,
      "skill": {
@@ -761,6 +807,7 @@
      "icon": "Build_CabinetMetal",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Metal_LockerBig",
      "level": 1,
      "version": "Shoddy",
@@ -804,6 +851,7 @@
      "icon": "Build_MetalCounter",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": true,
      "group": "Metal_Counter",
      "level": 2,
      "skill": {
@@ -817,6 +865,7 @@
      "icon": "Build_MetalCounter",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Metal_Counter",
      "level": 1,
      "version": "Shoddy",
@@ -832,6 +881,7 @@
      "icon": "Build_MetalCounterCorner",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Metal_CounterCorner",
      "level": 2,
      "skill": {
@@ -845,6 +895,7 @@
      "icon": "Build_MetalCounterCorner",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Metal_CounterCorner",
      "level": 1,
      "version": "Shoddy",
@@ -860,6 +911,7 @@
      "icon": "Build_CrateMetal",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Metal_Crate",
      "level": 2,
      "skill": {
@@ -873,6 +925,7 @@
      "icon": "Build_CrateMetal",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Metal_Crate",
      "level": 1,
      "version": "Shoddy",
@@ -888,6 +941,7 @@
      "icon": "Build_ShelvesMetal",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": true,
      "group": "Metal_Shelves",
      "level": 2,
      "skill": {
@@ -901,6 +955,7 @@
      "icon": "Build_ShelvesMetal",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Metal_Shelves",
      "level": 1,
      "version": "Shoddy",
@@ -916,6 +971,7 @@
      "icon": "Build_LogSeat2",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 1
@@ -927,6 +983,7 @@
      "icon": "Build_LogTable2",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 1
@@ -938,6 +995,7 @@
      "icon": "Build_GunLocker",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Metal_LockerSmall",
      "level": 2,
      "skill": {
@@ -951,6 +1009,7 @@
      "icon": "Build_GunLocker",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Metal_LockerSmall",
      "level": 1,
      "version": "Shoddy",
@@ -966,6 +1025,7 @@
      "icon": "Build_TableSmallWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_TableSmall",
      "level": 3,
      "version": "Good",
@@ -981,6 +1041,7 @@
      "icon": "Build_TableSmallWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_TableSmall",
      "level": 2,
      "version": "Poor",
@@ -996,6 +1057,7 @@
      "icon": "Build_TableSmallWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_TableSmall",
      "level": 1,
      "version": "Shoddy",
@@ -1018,6 +1080,7 @@
      "icon": "Build_StickBookcaseSmall",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Stick_BookcaseSmall",
      "level": 1
     },
@@ -1027,6 +1090,7 @@
      "icon": "Build_WoodCounter",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Wood_BarElement",
      "level": 3,
      "version": "Good",
@@ -1042,6 +1106,7 @@
      "icon": "Build_WoodCounter",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_BarElement",
      "level": 2,
      "version": "Poor",
@@ -1057,6 +1122,7 @@
      "icon": "Build_WoodCounter",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_BarElement",
      "level": 1,
      "version": "Shoddy",
@@ -1072,6 +1138,7 @@
      "icon": "Build_WoodCounterCorner",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Wood_BarElementCorner",
      "level": 3,
      "version": "Good",
@@ -1087,6 +1154,7 @@
      "icon": "Build_WoodCounterCorner",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_BarElementCorner",
      "level": 2,
      "version": "Poor",
@@ -1102,6 +1170,7 @@
      "icon": "Build_WoodCounterCorner",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_BarElementCorner",
      "level": 1,
      "version": "Shoddy",
@@ -1117,6 +1186,7 @@
      "icon": "Build_Bookcase",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Bookcase",
      "level": 2,
      "skill": {
@@ -1130,6 +1200,7 @@
      "icon": "Build_Bookcase",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Bookcase",
      "level": 1,
      "version": "Shoddy",
@@ -1145,6 +1216,7 @@
      "icon": "Build_Chair",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": true,
      "group": "Wood_Chair",
      "level": 3,
      "version": "Good",
@@ -1160,6 +1232,7 @@
      "icon": "Build_Chair",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Chair",
      "level": 2,
      "version": "Poor",
@@ -1175,6 +1248,7 @@
      "icon": "Build_Chair",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Chair",
      "level": 1,
      "version": "Shoddy",
@@ -1190,6 +1264,7 @@
      "icon": "Build_CrateWood",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": true,
      "group": "Wood_Crate",
      "level": 2,
      "skill": {
@@ -1203,6 +1278,7 @@
      "icon": "Build_CrateWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Crate",
      "level": 1,
      "version": "Shoddy",
@@ -1218,6 +1294,7 @@
      "icon": "Build_ShelvesWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_ShelvesDouble",
      "level": 1,
      "version": "Shoddy",
@@ -1233,6 +1310,7 @@
      "icon": "Build_ShelfWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Shelves",
      "level": 2,
      "skill": {
@@ -1246,6 +1324,7 @@
      "icon": "Build_ShelfWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Shelves",
      "level": 1,
      "version": "Shoddy",
@@ -1261,6 +1340,7 @@
      "icon": "Build_BookcaseShort",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_BookcaseSmall",
      "level": 2,
      "skill": {
@@ -1274,6 +1354,7 @@
      "icon": "Build_BookcaseShort",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_BookcaseSmall",
      "level": 1,
      "version": "Shoddy",
@@ -1289,6 +1370,7 @@
      "icon": "Build_TableLargeWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Table",
      "level": 3,
      "version": "Good",
@@ -1304,6 +1386,7 @@
      "icon": "Build_TableLargeWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Table",
      "level": 2,
      "version": "Poor",
@@ -1319,6 +1402,7 @@
      "icon": "Build_TableLargeWood",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_Table",
      "level": 1,
      "version": "Shoddy",
@@ -1334,6 +1418,7 @@
      "icon": "Build_Sidetable",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_TableDrawer",
      "level": 2,
      "skill": {
@@ -1347,6 +1432,7 @@
      "icon": "Build_Sidetable",
      "category": "Furniture",
      "canBuild": false,
+     "unlocked": false,
      "group": "Wood_TableDrawer",
      "level": 3,
      "version": "Good",
@@ -1362,6 +1448,7 @@
      "icon": "Build_Sidetable",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "group": "Wood_TableDrawer",
      "level": 1,
      "version": "Shoddy",
@@ -1377,6 +1464,7 @@
      "icon": "Build_WindowBlack",
      "category": "Furniture",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 5
@@ -1388,6 +1476,7 @@
      "icon": "Build_DoorframeBrick",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "group": "BrickDoorFrame",
      "level": 2,
      "version": "Good",
@@ -1403,6 +1492,7 @@
      "icon": "Build_DoorframeBrick",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": true,
      "group": "BrickDoorFrame",
      "level": 1,
      "version": "Poor",
@@ -1418,6 +1508,7 @@
      "icon": "Build_FenceBrick",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "group": "BrickFence",
      "level": 2,
      "version": "Good",
@@ -1433,6 +1524,7 @@
      "icon": "Build_WallBrick",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "group": "BrickWall",
      "level": 2,
      "version": "Good",
@@ -1448,6 +1540,7 @@
      "icon": "Build_WallBrick",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": true,
      "group": "BrickWall",
      "level": 1,
      "version": "Poor",
@@ -1463,6 +1556,7 @@
      "icon": "Build_WindowframeBrick",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "group": "BrickWindowFrame",
      "level": 2,
      "skill": {
@@ -1476,6 +1570,7 @@
      "icon": "Build_WindowframeBrick",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "group": "BrickWindowFrame",
      "level": 1,
      "version": "Poor",
@@ -1491,6 +1586,7 @@
      "icon": "Build_CookingPit",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": true,
      "skill": {
       "name": "Masonry",
       "level": 2
@@ -1502,6 +1598,7 @@
      "icon": "Build_CookingPitSimple",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Masonry",
       "level": 1
@@ -1520,6 +1617,7 @@
      "icon": "Build_DoorframeStone",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Masonry",
       "level": 2
@@ -1531,6 +1629,7 @@
      "icon": "Build_WallStone",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": true,
      "skill": {
       "name": "Masonry",
       "level": 2
@@ -1542,6 +1641,7 @@
      "icon": "Build_WindowframeStone",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Masonry",
       "level": 2
@@ -1553,6 +1653,7 @@
      "icon": "Build_FloorTilePorcelain",
      "category": "Masonry",
      "canBuild": false,
+     "unlocked": false,
      "group": "BrickFloor",
      "level": 1
     },
@@ -1639,6 +1740,7 @@
      "icon": "Build_WoodSign",
      "category": "Miscellaneous",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 1
@@ -1650,6 +1752,7 @@
      "icon": "Build_FenceWire",
      "category": "Outdoors",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 5
@@ -1696,6 +1799,7 @@
      "icon": "Build_RainCollectorBarrel2",
      "category": "Outdoors",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 5
@@ -1707,6 +1811,7 @@
      "icon": "Build_RainCollectorBarrel",
      "category": "Outdoors",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 5
@@ -1718,6 +1823,7 @@
      "icon": "Build_RainCollectorCrate2",
      "category": "Outdoors",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -1729,6 +1835,7 @@
      "icon": "Build_RainCollectorCrate",
      "category": "Outdoors",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 3
@@ -1824,6 +1931,7 @@
      "icon": "Build_Wall_Plaster",
      "category": "WallCoverings",
      "canBuild": false,
+     "unlocked": true,
      "skill": {
       "name": "Carpentry",
       "level": 6
@@ -1835,6 +1943,7 @@
      "icon": "Build_DoublePoleGate",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Welding",
       "level": 5
@@ -1846,6 +1955,7 @@
      "icon": "Build_DoubleWireGate",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Welding",
       "level": 5
@@ -1857,6 +1967,7 @@
      "icon": "Build_FenceHighMetalPosts",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -1868,6 +1979,7 @@
      "icon": "Build_DoubleWireFence",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -1879,6 +1991,7 @@
      "icon": "Build_PoleGate",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -1890,6 +2003,7 @@
      "icon": "Build_TallWireGate",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -1901,6 +2015,7 @@
      "icon": "Build_BarrelOven",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": false,
      "skill": {
       "name": "Welding",
       "level": 5
@@ -1912,6 +2027,7 @@
      "icon": "Build_DoorMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "group": "MetalDoor",
      "level": 2,
      "version": "Poor",
@@ -1927,6 +2043,7 @@
      "icon": "Build_DoorWeldedMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "group": "MetalDoor",
      "level": 1,
      "version": "Shoddy",
@@ -1942,6 +2059,7 @@
      "icon": "Build_DoorframeMetal",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": false,
      "group": "MetalDoorFrame",
      "level": 2,
      "version": "Good",
@@ -1957,6 +2075,7 @@
      "icon": "Build_DoorframeMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "group": "MetalDoorFrame",
      "level": 1,
      "version": "Poor",
@@ -1972,6 +2091,7 @@
      "icon": "Build_FenceMetal",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": true,
      "group": "MetalFence",
      "level": 2,
      "version": "Good",
@@ -1987,6 +2107,7 @@
      "icon": "Build_FenceMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "group": "MetalFence",
      "level": 1,
      "version": "Shoddy",
@@ -2002,6 +2123,7 @@
      "icon": "Build_FloorTileMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "group": "MetalFloor",
      "level": 1
     },
@@ -2011,6 +2133,7 @@
      "icon": "Build_StairsMetal",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 5
@@ -2022,6 +2145,7 @@
      "icon": "Build_WallMetal",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": false,
      "group": "MetalWall",
      "level": 2,
      "version": "Good",
@@ -2037,6 +2161,7 @@
      "icon": "Build_WallMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "group": "MetalWall",
      "level": 1,
      "version": "Poor",
@@ -2052,6 +2177,7 @@
      "icon": "Build_WallframeMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 2
@@ -2063,6 +2189,7 @@
      "icon": "Build_WindowframeMetal",
      "category": "Welding",
      "canBuild": false,
+     "unlocked": false,
      "group": "MetalWindowFrame",
      "level": 2,
      "skill": {
@@ -2076,6 +2203,7 @@
      "icon": "Build_WindowframeMetal",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "group": "MetalWindowFrame",
      "level": 1,
      "version": "Poor",
@@ -2091,6 +2219,7 @@
      "icon": "Build_FenceMetalPosts",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -2102,6 +2231,7 @@
      "icon": "Build_ShortWireFence",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -2113,6 +2243,7 @@
      "icon": "Build_FenceMetalPosts",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3
@@ -2124,6 +2255,7 @@
      "icon": "Build_ShortWireGate",
      "category": "Welding",
      "canBuild": true,
+     "unlocked": true,
      "skill": {
       "name": "Welding",
       "level": 3

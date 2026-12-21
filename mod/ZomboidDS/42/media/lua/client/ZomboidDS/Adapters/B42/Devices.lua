@@ -20,6 +20,19 @@ local REACH = 10 -- ISRadioWindow's `dist`: the window closes once you're furthe
 
 local open = {} -- playerNum -> { device, kind }: the device the app shows
 
+--- ISRadioWindow.activate as it was before the app's panel took over: the game's, or a mod's.
+local openWindow = nil
+
+--- Whether a mod handles Device Options: activate no longer comes from the game's own file. Such a mod
+--- can have its own window for some devices, with things ours can't do, so the panel offers that window.
+local function isModdedWindow(activate)
+    local file = getFilenameOfClosure and Util.call(getFilenameOfClosure, activate)
+    if type(file) ~= "string" then return false end
+    file = string.gsub(string.lower(file), "\\", "/")
+    return string.find(file, "radiocom/isradiowindow%.lua$") == nil or string.find(file, "/mods/", 1, true) ~= nil
+end
+local moddedWindow = false
+
 --- What the window calls the device: "InventoryItem", "IsoObject" or "VehiclePart" (readFromObject).
 local function kindOf(device)
     if instanceof(device, "Radio") then return "InventoryItem" end
@@ -242,6 +255,7 @@ function Devices.state(player)
         channelName = frequency and channelName(frequency) or nil,
         presets = presets(data),
         drawer = drawer(player, data),
+        window = moddedWindow or nil,
     }
     if batteryPowered then
         state.battery = { level = round(try(data, "getPower") or 0, 2), has = try(data, "getHasBattery") == true }
@@ -332,6 +346,18 @@ function controls.channel(player, entry, data, args)
         radioAction("TogglePlayMedia", player, entry)
     end
     radioAction("SetChannel", player, entry, frequency)
+    return true
+end
+
+--- The game's window for it instead of the panel, or the mod's that opens in its place.
+function controls.window(player, entry)
+    if openWindow == nil then return false, "Its window isn't available" end
+    open[player:getPlayerNum()] = nil
+    local ok, err = pcall(openWindow, player, entry.device)
+    if not ok then
+        print("[ZomboidDS] Device Options: the window failed: " .. tostring(err))
+        return false, "Its window failed to open"
+    end
     return true
 end
 
@@ -453,8 +479,15 @@ function Devices.redirect(onShow)
     end
     ISRadioWindow.zomboidDSRedirect = true
     local original = ISRadioWindow.activate
+    openWindow = original
+    moddedWindow = isModdedWindow(original)
     ISRadioWindow.activate = function(player, device, ...)
         local kind = kindOf(device)
+        if kind ~= nil and not stillThere(player, { device = device, kind = kind }) then
+            -- The panel would close at once. A mod can offer Device Options where the game doesn't
+            -- (a boombox in your bag), so its window opens.
+            return original(player, device, ...)
+        end
         local playerNum = player:getPlayerNum()
         local previous = open[playerNum]
         -- Known before the app asks for it.

@@ -31,31 +31,35 @@ local function recipe(id, name, category, inputs, outputs, opts)
     getOutputs = function() return list({ { getPossibleResultItems = function() return list(outputs) end, getIntAmount = function() return 1 end } }) end,
     getRequiredSkillCount = function() return opts.skill and 1 or 0 end,
     getRequiredSkill = function() return { getPerk = function() return { getName = function() return "Maintenance" end } end, getLevel = function() return 1 end } end,
+    isAnySurfaceCraft = function() return opts.surface == true end, canBeDoneInDark = function() return opts.dark == true end,
     canMake = opts.canMake }
 end
 local ripInput = input({ shirt }, 1, { have = 4 })
-local rip = recipe("RipClothing", "Rip Clothing", "Tailoring", { ripInput }, { rag }, { icon = "Item_Rag", canMake = true })
+local rip = recipe("RipClothing", "Rip Clothing", "Tailoring", { ripInput }, { rag }, { icon = "Item_Rag", canMake = true, dark = true })
 local axeInputs = { input({ branch }, 1, { have = 1 }), input({ stone }, 1, { have = 0 }) }
-local stoneAxe = recipe("MakeCrudeStoneAxe", "Crude Stone Axe", "Assembly", axeInputs, { axe }, { icon = "Item_AxeStone", skill = true, canMake = false })
+local stoneAxe = recipe("MakeCrudeStoneAxe", "Crude Stone Axe", "Assembly", axeInputs, { axe }, { icon = "Item_AxeStone", skill = true, canMake = false, seconds = 232 })
+local sled = recipe("LogSled", "Log Sled", "Assembly", { input({ branch }, 1, { have = 1 }) }, { branch }, { surface = true, canMake = true })
 local secret = recipe("Secret", "Secret", "Assembly", {}, {}, { onAddToMenu = "Recipe.hideMe" })
 
 local query
-CraftRecipeManager = { queryRecipes = function(q) query = q return list({ rip, stoneAxe, secret }) end }
+CraftRecipeManager = { queryRecipes = function(q) query = q return list({ rip, stoneAxe, secret, sled }) end }
 function callLuaBool(fn, params) return fn ~= "Recipe.hideMe" end
 ISInventoryPaneContextMenu = { getContainers = function() return list({ "inventory", "shelf" }) end }
-ISEntityUI = { FindCraftSurface = function() return "table" end }
+local surfaceNear, tooDark = "table", false
+ISEntityUI = { FindCraftSurface = function() return surfaceNear end }
 
-local logicsMade = 0
+local logicsMade, lastSets = 0, 0
 HandcraftLogic = { new = function(player, bench, surface)
   logicsMade = logicsMade + 1
   local logic = { surface = surface, recipes = {} }
   function logic:setManualSelectInputs(on) self.manual = on end
   function logic:setContainers(c) local changed = self.containers == nil self.containers = c return changed end
-  function logic:setRecipes(r) self.recipes = r end
+  function logic:setRecipes(r) self.recipes = r self.sets = (self.sets or 0) + 1 lastSets = self.sets end
+  function logic:isCharacterInRangeOfWorkbench() return self.surface ~= nil end
   function logic:setIsoObject(o) self.surface = o end
   function logic:filterRecipeList() end
   function logic:getRecipeList() local r = self.recipes return { getAllRecipes = function() return r end } end
-  function logic:getCachedRecipeInfo(r) return { isValid = function() return true end, isCanPerform = function() return r.canMake end } end
+  function logic:getCachedRecipeInfo(r) return { isValid = function() return r ~= stoneAxe end, isCanPerform = function() return r.canMake end } end
   function logic:setRecipe(r) self.recipe = r end
   function logic:autoPopulateInputs() end
   function logic:isInputSatisfied(i) return i.have >= i:getIntAmount() end
@@ -66,18 +70,19 @@ HandcraftLogic = { new = function(player, bench, surface)
 end }
 local started
 ISWidgetHandCraftControl = { startHandcraft = function(self, force) started = { times = self.craftTimes, force = force, logic = self.logic, text = self.entryBox:getInternalText() } end }
-local player = { getPlayerNum = function() return 0 end, getPerkLevel = function() return 0 end }
+local player = { getPlayerNum = function() return 0 end, getPerkLevel = function() return 0 end, tooDarkToRead = function() return tooDark end }
 
 local B42 = require("ZomboidDS/Adapters/B42")
 local ok, err, data = B42.commands.craft_list(player, {})
 check(ok and query == "InHandCraft;AnySurfaceCraft", "lists the crafting window's recipes (its default query)")
-check(#data.recipes == 2 and data.recipes[1].id == "Base.RipClothing", "recipes a recipe hides itself from (OnAddToMenu) are left out")
+check(#data.recipes == 3 and data.recipes[1].id == "Base.RipClothing", "recipes a recipe hides itself from (OnAddToMenu) are left out")
 check(data.recipes[1].canCraft == true and data.recipes[2].canCraft == false, "whether each can be made now, like the window's list")
+check(data.recipes[1].unlocked == true and data.recipes[2].unlocked == false, "unlocked: the skills are there, whatever is in reach")
 check(data.recipes[1].icon == "Item_Rag" and data.recipes[1].name == "Rip Clothing", "the game's name and icon")
 check(#data.categories == 2 and data.categories[2].name == "Assembly", "categories with the game's names")
 
 local ok2, _, axeData = B42.commands.craft_recipe(player, { recipe = "Base.MakeCrudeStoneAxe" })
-check(ok2 and axeData.seconds == 10 and axeData.max == 0, "details: time in seconds, how many can be made")
+check(ok2 and axeData.seconds == 23.2 and axeData.max == 0, "details: time in seconds, how many can be made")
 check(axeData.inputs[1].name == "Tree Branch" and axeData.inputs[1].ok and axeData.inputs[1].have == 1, "an ingredient you have")
 check(axeData.inputs[2].name == "Sharpened Stone" and not axeData.inputs[2].ok and axeData.inputs[2].have == 0,
   "one you don't: named by what would do")
@@ -92,4 +97,21 @@ check(started.logic.surface == "table" and started.logic.recipe == rip, "with a 
 check(started.logic.manual == true, "picking the ingredients like the window's panel (the craft action needs them)")
 local noCraft, reason = B42.commands.craft(player, { recipe = "Base.MakeCrudeStoneAxe", count = 1 })
 check(noCraft == false and reason:find("can't make"), "missing ingredients: refused with a reason")
+
+local function details(id) return select(3, B42.commands.craft_recipe(player, { recipe = id })) end
+check(details("Base.LogSled").blockers == nil, "in the light at a table: nothing in the way")
+local before = lastSets
+details("Base.LogSled")
+check(lastSets == before, "nothing changed: the recipes aren't checked again")
+surfaceNear = nil
+local away = details("Base.LogSled")
+check(#away.blockers == 1 and away.blockers[1] == "surface" and lastSets == before + 1,
+  "walked away from the table: needs a surface, and the recipes are checked again")
+check(details("Base.RipClothing").blockers == nil, "a recipe made in the hands needs none")
+started = nil
+local noTable, why = B42.commands.craft(player, { recipe = "Base.LogSled", count = 1 })
+check(noTable == false and why:find("surface") and started == nil, "crafting it anyway: refused with that reason")
+surfaceNear, tooDark = "table", true
+check(details("Base.LogSled").blockers[1] == "dark" and details("Base.RipClothing").blockers == nil, "too dark, unless it can be done in the dark")
+check(select(2, B42.commands.craft(player, { recipe = "Base.LogSled", count = 1 })):find("dark"), "crafting in the dark: refused with that reason")
 print("ALL LUA CHECKS PASSED")

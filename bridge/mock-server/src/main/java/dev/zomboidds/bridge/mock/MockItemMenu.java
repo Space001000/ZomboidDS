@@ -14,8 +14,10 @@ import java.util.function.Supplier;
  */
 final class MockItemMenu {
 
-    private String currentId;
-    private Map<String, Supplier<String>> currentActions = Map.of();
+    /** The last few menus, so one doesn't invalidate the other (Here and a car part's), as in the adapter. */
+    private final Map<String, Map<String, Supplier<String>>> menus = new LinkedHashMap<>();
+    /** Runs when Vehicle Mechanics on the car's card is chosen. */
+    Runnable onMechanics = () -> { };
     private int nextId;
     /** Inspect on a garment: the game would show it (MockGame sends the show event). */
     java.util.function.Consumer<Map<String, Object>> inspect = item -> { };
@@ -103,10 +105,9 @@ final class MockItemMenu {
             return null;
         });
 
-        currentId = "m" + (++nextId);
-        currentActions = actions;
+        String menuId = remember(actions);
         Map<String, Object> menu = new LinkedHashMap<>();
-        menu.put("menuId", currentId);
+        menu.put("menuId", menuId);
         menu.put("options", options);
         menu.put("details", details(item, category));
         return menu;
@@ -155,6 +156,7 @@ final class MockItemMenu {
 
     /** Steps of a walk through a kitchen: the objects around you (in the game's order) and the one in front. */
     private static final String[][] WALK = {
+        {"car", "|car"},
         {"window", "sink", "|window"},
         {"window", "sink", "oven", "|oven"},
         {"microwave", "oven", "sink", "window", "|microwave"},
@@ -185,6 +187,17 @@ final class MockItemMenu {
                         children.add(option(id + "." + (children.size() + 1), a, true, null, null));
                     }
                     yield withIcon(option(id, "Window", true, null, children), "fixtures_windows_01_17_Icon");
+                }
+                case "car" -> {
+                    for (String a : new String[] {"Vehicle Mechanics", "Enter Vehicle", "Close Hood", "Smash Front Left Window", "Add Gasoline"}) {
+                        children.add(option(id + "." + (children.size() + 1), a, true, null, null));
+                    }
+                    children.add(option(id + ".6", "You need a rubber hose", false, "You need a rubber hose", null));
+                    actions.put(id + ".1", () -> {
+                        onMechanics.run();
+                        return null;
+                    });
+                    yield withIcon(option(id, "Chevalier Nyala", true, null, children), "Item_EngineDoor");
                 }
                 case "sink" -> {
                     children.add(option(id + ".1", "Drink", true, null, null));
@@ -248,10 +261,9 @@ final class MockItemMenu {
         sitOption.put("key", "name:Sit on ground");
         options.add(sitOption);
         actions.put(sit, () -> null);
-        currentId = "m" + (++nextId);
-        currentActions = actions;
+        String menuId = remember(actions);
         Map<String, Object> menu = new LinkedHashMap<>();
-        menu.put("menuId", currentId);
+        menu.put("menuId", menuId);
         menu.put("options", options);
         return menu;
     }
@@ -265,10 +277,9 @@ final class MockItemMenu {
         options.add(option("1", "Apply Bandage", true, null, null));
         actions.put("1", () -> null);
         options.add(option("2", "Disinfect", false, "Requires a disinfectant", null));
-        currentId = "m" + (++nextId);
-        currentActions = actions;
+        String menuId = remember(actions);
         Map<String, Object> menu = new LinkedHashMap<>();
-        menu.put("menuId", currentId);
+        menu.put("menuId", menuId);
         menu.put("options", options);
         return menu;
     }
@@ -290,21 +301,29 @@ final class MockItemMenu {
 
     /** A menu built elsewhere (the tailoring menu), under the same rules: only the latest, once. */
     Map<String, Object> register(List<Object> options, Map<String, Supplier<String>> actions) {
-        currentId = "m" + (++nextId);
-        currentActions = actions;
+        String menuId = remember(actions);
         Map<String, Object> menu = new LinkedHashMap<>();
-        menu.put("menuId", currentId);
+        menu.put("menuId", menuId);
         menu.put("options", options);
         return menu;
     }
 
+    private String remember(Map<String, Supplier<String>> actions) {
+        String id = "m" + (++nextId);
+        menus.put(id, actions);
+        if (menus.size() > 6) {
+            menus.remove(menus.keySet().iterator().next());
+        }
+        return id;
+    }
+
     /** Runs an option; returns an error message, or null on success. */
     String select(Object menuId, Object optionId) {
-        if (currentId == null || !currentId.equals(String.valueOf(menuId))) {
+        Map<String, Supplier<String>> actions = menus.remove(String.valueOf(menuId)); // one choice per menu
+        if (actions == null) {
             return "This menu is out of date; tap the item again";
         }
-        Supplier<String> action = currentActions.get(String.valueOf(optionId));
-        currentId = null;
+        Supplier<String> action = actions.get(String.valueOf(optionId));
         return action == null ? "That option isn't available" : action.get();
     }
 

@@ -1,0 +1,73 @@
+{
+ "v": 1,
+ "type": "command_result",
+ "seq": 95,
+ "data": {
+  "id": "42",
+  "ok": true,
+  "data": {
+   "id": "TireFrontLeft",
+   "details": [
+    {
+     "text": "Item: Tire - Regular"
+    },
+    {
+     "text": "Weight: 15"
+    },
+    {
+     "text": "Tire Pressure: 12 / 35",
+     "tone": 1
+    },
+    {
+     "text": "Wheel Friction: 1.4"
+    }
+   ],
+   "info": [
+    {
+     "text": "Low condition tires have less friction on the road."
+    },
+    {
+     "text": "A critical lack of condition or pressure can also make the tire burst."
+    }
+   ],
+   "menuId": "m12",
+   "options": [
+    {
+     "id": "1",
+     "name": "Uninstall",
+     "enabled": true,
+     "lines": [
+      {
+       "text": "Jack 1/1",
+       "tone": 1
+      },
+      {
+       "text": "Lug Wrench 1/1",
+       "tone": 1
+      },
+      {
+       "text": "Recommended skill: Mechanics 2/1",
+       "tone": 1
+      }
+     ]
+    },
+    {
+     "id": "2",
+     "name": "Inflate Tire",
+     "enabled": false,
+     "lines": [
+      {
+       "text": "Tire Pump 0/1",
+       "tone": 0
+      }
+     ]
+    },
+    {
+     "id": "3",
+     "name": "Deflate Tire",
+     "enabled": true
+    }
+   ]
+  }
+ }
+}

@@ -41,6 +41,8 @@ data class BuildRecipe(
     val version: String? = null,
     val groupName: String? = null,
     val skill: SkillNeed? = null,
+    /** As [RecipeSummary.unlocked]. */
+    val unlocked: Boolean? = null,
 )
 
 data class SkillNeed(val name: String, val level: Int)

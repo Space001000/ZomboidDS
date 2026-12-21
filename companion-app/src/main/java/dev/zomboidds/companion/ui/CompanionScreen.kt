@@ -62,29 +62,30 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.zomboidds.companion.ContainerLayout
 import dev.zomboidds.companion.CraftMode
-import dev.zomboidds.companion.StatusMode
 import dev.zomboidds.companion.InventoryLayout
 import dev.zomboidds.companion.MapPlacement
+import dev.zomboidds.companion.StatusMode
 import dev.zomboidds.companion.devtools.DevTools
 import dev.zomboidds.companion.domain.BridgeInfo
 import dev.zomboidds.companion.domain.Building
 import dev.zomboidds.companion.domain.CommandResult
 import dev.zomboidds.companion.domain.ConnectionStatus
-import dev.zomboidds.companion.domain.Devices
-import dev.zomboidds.companion.domain.Ovens
-import dev.zomboidds.companion.domain.GameWindows
-import dev.zomboidds.companion.domain.PrintMediaReader
 import dev.zomboidds.companion.domain.Crafting
+import dev.zomboidds.companion.domain.Devices
 import dev.zomboidds.companion.domain.GameControls
 import dev.zomboidds.companion.domain.GameEvent
 import dev.zomboidds.companion.domain.GameSpeed
 import dev.zomboidds.companion.domain.GameState
+import dev.zomboidds.companion.domain.GameWindows
 import dev.zomboidds.companion.domain.ItemActions
 import dev.zomboidds.companion.domain.ItemCommand
 import dev.zomboidds.companion.domain.ItemMenuResult
+import dev.zomboidds.companion.domain.Mechanics
+import dev.zomboidds.companion.domain.Ovens
 import dev.zomboidds.companion.domain.PlayerStatus
-import dev.zomboidds.companion.domain.StyleKind
+import dev.zomboidds.companion.domain.PrintMediaReader
 import dev.zomboidds.companion.domain.SessionInfo
+import dev.zomboidds.companion.domain.StyleKind
 import dev.zomboidds.companion.domain.Tailoring
 import dev.zomboidds.companion.domain.Vehicle
 import dev.zomboidds.companion.domain.orderTabs
@@ -114,6 +115,7 @@ fun CompanionScreen(
     tailoring: Tailoring? = null,
     devices: Devices? = null,
     ovens: Ovens? = null,
+    mechanics: Mechanics? = null,
     windows: GameWindows? = null,
     reader: PrintMediaReader? = null,
     /** The development builds' tools (test kits); empty in a release build. */
@@ -147,7 +149,7 @@ fun CompanionScreen(
                 val inGame = connection == ConnectionStatus.Connected && state.session?.inGame == true
                 if (inGame) CompositionLocalProvider(LocalItemSizes provides inventoryDisplay.size.sizes()) {
                     InGame(state, iconUrl, actions, controls, inventoryDisplay, onInventoryDisplayChange, events, crafting,
-                        building, tailoring, devices, ovens, windows, reader, devTools, craftMode, onCraftModeChange, statusMode, onStatusModeChange, deckCommands, onDeckCommandsChange,
+                        building, tailoring, devices, ovens, mechanics, windows, reader, devTools, craftMode, onCraftModeChange, statusMode, onStatusModeChange, deckCommands, onDeckCommandsChange,
                         pinnedCommands, onPinnedCommandsChange, emoteSettings, map, tabSettings)
                 } else {
                     // Outside a game is when setup matters: show what's left to do.
@@ -215,6 +217,7 @@ private fun InGame(
     tailoring: Tailoring?,
     devices: Devices?,
     ovens: Ovens?,
+    mechanics: Mechanics?,
     windows: GameWindows?,
     reader: PrintMediaReader?,
     devTools: DevTools?,
@@ -265,6 +268,8 @@ private fun InGame(
         tabSettings.onTabChosen(it.name)
     }
     var arranging by rememberSaveable { mutableStateOf(false) }
+    val craftFilter = rememberSaveable(saver = RecipeFilterState.Saver) { RecipeFilterState() }
+    val buildFilter = rememberSaveable(saver = RecipeFilterState.Saver) { RecipeFilterState() }
     // Moving the map takes you along: to its tab, or back to Here where it now sits.
     val onPlacementChange: (MapPlacement) -> Unit = { placement ->
         map?.onPlacementChange(placement)
@@ -294,6 +299,9 @@ private fun InGame(
     var deviceShown by remember { mutableStateOf(false) }
     // An oven's Settings in the game: the oven panel, over whatever tab is open.
     var ovenShown by remember { mutableStateOf(false) }
+    // Vehicle Mechanics in the game: the car's parts, on Here, next to the car's own card.
+    var mechanicsShown by remember { mutableStateOf(false) }
+    var mechanicsOpened by remember { mutableIntStateOf(0) } // each time, so another car starts afresh
     // The game's yes/no questions, oldest first, and its info windows: cards over any tab.
     val questions = remember { mutableStateListOf<Long>() }
     var infoShown by remember { mutableStateOf(false) }
@@ -314,6 +322,11 @@ private fun InGame(
                 is GameEvent.ShowGarment -> garmentShown = event.itemId
                 GameEvent.ShowDevice -> deviceShown = true
                 GameEvent.ShowOven -> ovenShown = true
+                GameEvent.ShowMechanics -> {
+                    mechanicsOpened++
+                    mechanicsShown = true
+                    tab = Tab.HERE
+                }
                 is GameEvent.ShowQuestion -> if (event.id !in questions) questions.add(event.id)
                 GameEvent.ShowInfo -> infoShown = true
                 // Over any tab, like a pinned command's panel.
@@ -386,11 +399,12 @@ private fun InGame(
                     }
                     Tab.CRAFT -> when {
                         mode == CraftMode.BUILD && building != null ->
-                            BuildScreen(building, iconUrl, changes = state.inventory to state.containers, placing = state.placing)
+                            BuildScreen(building, iconUrl, changes = state.inventory to state.containers, placing = state.placing,
+                                filter = buildFilter)
                         mode == CraftMode.TAILOR && tailoring != null ->
                             TailorScreen(tailoring, actions, iconUrl, changes = state.inventory to state.containers,
                                 time = state.time, onUnpause = unpause)
-                        else -> crafting?.let { CraftScreen(it, iconUrl, changes = state.inventory to state.containers) }
+                        else -> crafting?.let { CraftScreen(it, iconUrl, changes = state.inventory to state.containers, filter = craftFilter) }
                     }
                 }
                 val shownGarment = garmentShown
@@ -410,6 +424,13 @@ private fun InGame(
                             showRequest = ShowRequest(id)
                         },
                         onClose = { ovenShown = false })
+                }
+                if (mechanicsShown && mechanics != null) {
+                    key(mechanicsOpened) {
+                        MechanicsPanel(mechanics, actions, iconUrl, changes = state.inventory to state.containers,
+                            time = state.time, visible = shown == Tab.HERE,
+                            onSpeed = { scope.launch { controls.setSpeed(it) } }, onClose = { mechanicsShown = false })
+                    }
                 }
                 if (printShown && reader != null) {
                     key(printRead) { PrintPanel(reader, iconUrl, onClose = { printShown = false }) }

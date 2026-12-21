@@ -132,6 +132,7 @@ class MainActivity : ComponentActivity() {
                 tailoring = gateway,
                 devices = gateway,
                 ovens = gateway,
+                mechanics = gateway,
                 windows = gateway,
                 reader = gateway,
                 devTools = remember { DevTools(gateway) },

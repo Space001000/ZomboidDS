@@ -9,6 +9,7 @@
    "name": "ValuTech Radio",
    "icon": "Item_RadioBlack",
    "where": "hand",
+   "window": true,
    "on": true,
    "volume": 0.4,
    "channel": 93200,

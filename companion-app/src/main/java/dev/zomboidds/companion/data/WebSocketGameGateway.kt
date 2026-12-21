@@ -3,24 +3,26 @@ package dev.zomboidds.companion.data
 import android.net.Uri
 import android.util.Log
 import dev.zomboidds.companion.domain.BuildList
+import dev.zomboidds.companion.domain.CarState
 import dev.zomboidds.companion.domain.CommandResult
 import dev.zomboidds.companion.domain.ConnectionStatus
 import dev.zomboidds.companion.domain.DeviceControl
 import dev.zomboidds.companion.domain.DeviceState
-import dev.zomboidds.companion.domain.OvenControl
 import dev.zomboidds.companion.domain.ExerciseState
-import dev.zomboidds.companion.domain.InfoCard
-import dev.zomboidds.companion.domain.Question
-import dev.zomboidds.companion.domain.PrintedPage
-import dev.zomboidds.companion.domain.OvenState
 import dev.zomboidds.companion.domain.Fetched
 import dev.zomboidds.companion.domain.GameEvent
 import dev.zomboidds.companion.domain.GameGateway
 import dev.zomboidds.companion.domain.GameSpeed
 import dev.zomboidds.companion.domain.GameState
 import dev.zomboidds.companion.domain.Garment
+import dev.zomboidds.companion.domain.InfoCard
 import dev.zomboidds.companion.domain.ItemCommand
 import dev.zomboidds.companion.domain.ItemMenuResult
+import dev.zomboidds.companion.domain.OvenControl
+import dev.zomboidds.companion.domain.OvenState
+import dev.zomboidds.companion.domain.PartDetails
+import dev.zomboidds.companion.domain.PrintedPage
+import dev.zomboidds.companion.domain.Question
 import dev.zomboidds.companion.domain.RecipeDetails
 import dev.zomboidds.companion.domain.RecipeList
 import dev.zomboidds.companion.domain.StyleKind
@@ -190,6 +192,16 @@ class WebSocketGameGateway(
 
     override suspend fun closeOven() {
         send(ProtocolV1.ovenCloseRequest())
+    }
+
+    override suspend fun mechanicsState(): Fetched<CarState> =
+        fetched(send(ProtocolV1.mechanicsStateRequest()), "The vehicle couldn't be read", ProtocolV1::carState)
+
+    override suspend fun mechanicsPart(partId: String): Fetched<PartDetails> =
+        fetched(send(ProtocolV1.mechanicsPartRequest(partId)), "The part couldn't be read", ProtocolV1::partDetails)
+
+    override suspend fun closeMechanics() {
+        send(ProtocolV1.mechanicsCloseRequest())
     }
 
     override suspend fun question(id: Long): Fetched<Question> =

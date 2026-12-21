@@ -16,6 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
@@ -30,31 +34,52 @@ import dev.zomboidds.companion.domain.RecipeInput
 // The parts the Craft and Build screens share: both show the game's recipe windows (crafting and
 // building), which work the same way in the game.
 
-/** "Can make" / "Can build" and the categories, like the game windows' filter and category list. */
+/** Which recipes a list shows: those that can be made now, those the player has the skills for, or all. */
+enum class RecipeShow { CAN_MAKE, UNLOCKED, ALL }
+
+/** What the player filtered a recipe list by: kept while they look at other screens, until the app closes. */
+class RecipeFilterState(show: RecipeShow = RecipeShow.CAN_MAKE, category: String? = null, search: String = "") {
+    var show by mutableStateOf(show)
+    var category by mutableStateOf(category)
+    var search by mutableStateOf(search)
+
+    companion object {
+        val Saver = listSaver<RecipeFilterState, String?>(
+            save = { listOf(it.show.name, it.category, it.search) },
+            restore = { RecipeFilterState(RecipeShow.valueOf(it[0]!!), it[1], it[2].orEmpty()) },
+        )
+    }
+}
+
+/**
+ * "Can make" / "Can build", "Unlocked" (when the mod says which are: [hasUnlocked]) and the
+ * categories, like the game windows' filter and category list. [category] is the one in use.
+ */
 @Composable
 internal fun RecipeFilters(
-    onlyLabel: String,
-    only: Boolean,
-    onOnly: (Boolean) -> Unit,
+    canMakeLabel: String,
+    filter: RecipeFilterState,
+    hasUnlocked: Boolean,
     categories: List<RecipeCategory>,
     category: String?,
-    onCategory: (String?) -> Unit,
-    search: String = "",
-    onSearch: (() -> Unit)? = null,
+    onSearch: () -> Unit,
 ) {
+    val search = filter.search
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         // Search first: it's what a long list needs most. Shows the words searched for while they filter.
-        if (onSearch != null) {
-            FilterChip(selected = search.isNotBlank(), onClick = onSearch,
-                label = { Text(if (search.isBlank()) "Search" else "\u201C${search.trim()}\u201D") })
+        FilterChip(selected = search.isNotBlank(), onClick = onSearch,
+            label = { Text(if (search.isBlank()) "Search" else "\u201C${search.trim()}\u201D") })
+        // One at a time: what you can make is always unlocked.
+        listOfNotNull(canMakeLabel to RecipeShow.CAN_MAKE, ("Unlocked" to RecipeShow.UNLOCKED).takeIf { hasUnlocked }).forEach { (label, show) ->
+            FilterChip(
+                selected = filter.show == show, onClick = { filter.show = if (filter.show == show) RecipeShow.ALL else show },
+                label = { Text(label) },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Good.copy(alpha = 0.25f)),
+            )
         }
-        FilterChip(
-            selected = only, onClick = { onOnly(!only) }, label = { Text(onlyLabel) },
-            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Good.copy(alpha = 0.25f)),
-        )
-        FilterChip(selected = category == null, onClick = { onCategory(null) }, label = { Text("All") })
+        FilterChip(selected = category == null, onClick = { filter.category = null }, label = { Text("All") })
         categories.sortedBy { it.name }.forEach { c ->
-            FilterChip(selected = category == c.id, onClick = { onCategory(if (category == c.id) null else c.id) }, label = { Text(c.name) })
+            FilterChip(selected = category == c.id, onClick = { filter.category = if (category == c.id) null else c.id }, label = { Text(c.name) })
         }
     }
 }
@@ -81,7 +106,7 @@ internal fun RecipeHeader(icon: String?, name: String, recipe: RecipeDetails?, i
     }
 }
 
-/** What a recipe needs under [title] (Ingredients, Materials), and the skills that fall short. */
+/** What a recipe needs under [title] (Ingredients, Materials), the skills that fall short, and what else is in the way. */
 @Composable
 internal fun ColumnScope.RecipeInputs(title: String, recipe: RecipeDetails, iconUrl: (String) -> String) {
     RecipeSection(title)
@@ -89,6 +114,7 @@ internal fun ColumnScope.RecipeInputs(title: String, recipe: RecipeDetails, icon
     recipe.skills.filter { !it.ok }.forEach {
         Text("Needs ${it.name} ${it.level} (you have ${it.have})", color = Danger, style = MaterialTheme.typography.bodySmall)
     }
+    recipe.blockers.forEach { Text(it.message, color = Danger, style = MaterialTheme.typography.bodySmall) }
 }
 
 /** An ingredient: what (the item you have for it, or one that would do), have / need, ✓ or ✗. */

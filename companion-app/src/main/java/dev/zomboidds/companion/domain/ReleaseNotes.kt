@@ -11,6 +11,15 @@ data class Release(val version: String, val title: String, val date: String?, va
  * releasing, give it its final version (same as versionName), date and title.
  */
 val RELEASES = listOf(
+    Release("1.8.0", "", null, listOf(
+        "**Vehicle Mechanics** opens on the bottom screen: the car with every part in its condition's colour, and a list beside it. Tap a part to uninstall, install or repair it, with what you need and your chances next to it. The speed buttons are there while you work, and other tabs stay free: tap Here to go back to the car.",
+        "**Vehicles on Here:** stand next to a car and Here shows a card for it: Vehicle Mechanics, Enter Vehicle, open or lock the door, hood or trunk, smash a window, fuel, attach a trailer and more.",
+        "**Unlocked** in Craft and Build: shows what you have the skills for, also when you don't have the materials yet.",
+        "Craft and Build remember your search and filters when you look at another screen.",
+        "Recipes now say when they need a surface or more light.",
+        "Device Options works with mods that have their own radio or music window (True Music's boombox): **Open in the game** opens it.",
+        "Fixed: crafting and building times were shown ten times too long.",
+    )),
     Release("1.7.0", "A closer look", "27 Nov 2026", listOf(
         "**Status ▾** has two new pages: **Info** (profession, traits, weight, kills, time survived; change your hair and beard) and **Skills** (every skill with its level and XP; tap one for the details).",
         "**Temperature** is on the Status tab: your core temperature, and when you're cold, hot or wet, your insulation, wind resistance and wetness. Tap it for the coldest body parts.",

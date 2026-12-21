@@ -4,8 +4,9 @@
     "id": "c-30", "ok": true,
     "data": {
       "recipes": [
-        { "id": "Base.RipClothing", "name": "Rip Clothing", "icon": "Item_Rag", "category": "Tailoring", "canCraft": true },
-        { "id": "Base.MakeCrudeStoneAxe", "name": "Crude Stone Axe", "icon": "Item_AxeStone", "category": "Assembly", "canCraft": false }
+        { "id": "Base.RipClothing", "name": "Rip Clothing", "icon": "Item_Rag", "category": "Tailoring", "canCraft": true, "unlocked": true },
+        { "id": "Base.MakeCrudeStoneAxe", "name": "Crude Stone Axe", "icon": "Item_AxeStone", "category": "Assembly", "canCraft": false, "unlocked": false },
+        { "id": "Base.LogSled", "name": "Log Sled", "icon": "Item_LogSled", "category": "Assembly", "canCraft": false, "unlocked": true }
       ],
       "categories": [ { "id": "Tailoring", "name": "Tailoring" }, { "id": "Assembly", "name": "Assembly" } ]
     }

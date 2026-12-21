@@ -1,0 +1,708 @@
+{
+ "v": 1,
+ "type": "command_result",
+ "seq": 95,
+ "data": {
+  "id": "42",
+  "ok": true,
+  "data": {
+   "name": "Chevalier Nyala",
+   "type": "Standard",
+   "condition": 63.4,
+   "weight": 800,
+   "power": 380,
+   "categories": [
+    {
+     "id": "engine",
+     "name": "Under Hood",
+     "parts": [
+      {
+       "id": "Engine",
+       "name": "Engine",
+       "icon": "Item_EngineParts",
+       "condition": 58
+      },
+      {
+       "id": "Battery",
+       "name": "Battery",
+       "icon": "Item_CarBattery",
+       "condition": 71,
+       "left": 43
+      },
+      {
+       "id": "Heater",
+       "name": "Heater",
+       "icon": "icon_heating_light",
+       "condition": 66
+      },
+      {
+       "id": "Muffler",
+       "name": "Muffler",
+       "icon": "Item_CarMuffler",
+       "condition": 37
+      }
+     ]
+    },
+    {
+     "id": "gastank",
+     "name": "Gas Tank",
+     "parts": [
+      {
+       "id": "GasTank",
+       "name": "Gas Tank",
+       "icon": "Item_CarGastank",
+       "condition": 82,
+       "left": 18
+      }
+     ]
+    },
+    {
+     "id": "tire",
+     "name": "Tires",
+     "parts": [
+      {
+       "id": "TireFrontLeft",
+       "name": "Front Left Tire",
+       "icon": "Item_CarTire",
+       "condition": 18
+      },
+      {
+       "id": "TireFrontRight",
+       "name": "Front Right Tire",
+       "icon": "Item_CarTire",
+       "condition": 54
+      },
+      {
+       "id": "TireRearLeft",
+       "name": "Rear Left Tire",
+       "icon": "Item_CarTire",
+       "condition": 61
+      },
+      {
+       "id": "TireRearRight",
+       "name": "Rear Right Tire",
+       "icon": "Item_CarTire",
+       "condition": 0,
+       "missing": true
+      }
+     ]
+    },
+    {
+     "id": "brakes",
+     "name": "Brakes",
+     "parts": [
+      {
+       "id": "BrakeFrontLeft",
+       "name": "Front Left Brake",
+       "icon": "Item_CarBrakes",
+       "condition": 44
+      },
+      {
+       "id": "BrakeFrontRight",
+       "name": "Front Right Brake",
+       "icon": "Item_CarBrakes",
+       "condition": 47
+      },
+      {
+       "id": "BrakeRearLeft",
+       "name": "Rear Left Brake",
+       "icon": "Item_CarBrakes",
+       "condition": 62
+      },
+      {
+       "id": "BrakeRearRight",
+       "name": "Rear Right Brake",
+       "icon": "Item_CarBrakes",
+       "condition": 0,
+       "missing": true
+      }
+     ]
+    },
+    {
+     "id": "suspension",
+     "name": "Suspension",
+     "parts": [
+      {
+       "id": "SuspensionFrontLeft",
+       "name": "Front Left Suspension",
+       "icon": "Item_CarSuspension",
+       "condition": 70
+      },
+      {
+       "id": "SuspensionFrontRight",
+       "name": "Front Right Suspension",
+       "icon": "Item_CarSuspension",
+       "condition": 68
+      },
+      {
+       "id": "SuspensionRearLeft",
+       "name": "Rear Left Suspension",
+       "icon": "Item_CarSuspension",
+       "condition": 75
+      },
+      {
+       "id": "SuspensionRearRight",
+       "name": "Rear Right Suspension",
+       "icon": "Item_CarSuspension",
+       "condition": 33
+      }
+     ]
+    },
+    {
+     "id": "door",
+     "name": "Doors",
+     "parts": [
+      {
+       "id": "DoorFrontLeft",
+       "name": "Front Left Door",
+       "icon": "Item_CarDoorFront",
+       "condition": 77
+      },
+      {
+       "id": "DoorFrontRight",
+       "name": "Front Right Door",
+       "icon": "Item_CarDoorFront",
+       "condition": 79
+      },
+      {
+       "id": "DoorRearLeft",
+       "name": "Rear Left Door",
+       "icon": "Item_CarDoorRear",
+       "condition": 85
+      },
+      {
+       "id": "DoorRearRight",
+       "name": "Rear Right Door",
+       "icon": "Item_CarDoorRear",
+       "condition": 28
+      }
+     ]
+    },
+    {
+     "id": "lights",
+     "name": "Lights",
+     "parts": [
+      {
+       "id": "HeadlightLeft",
+       "name": "Left Headlight",
+       "icon": "Item_LightBulb",
+       "condition": 90
+      },
+      {
+       "id": "HeadlightRight",
+       "name": "Right Headlight",
+       "icon": "Item_LightBulb",
+       "condition": 12
+      },
+      {
+       "id": "HeadlightRearLeft",
+       "name": "Left Taillight",
+       "icon": "Item_LightBulb",
+       "condition": 88
+      },
+      {
+       "id": "HeadlightRearRight",
+       "name": "Right Taillight",
+       "icon": "Item_LightBulb",
+       "condition": 80
+      }
+     ]
+    },
+    {
+     "id": "bodywork",
+     "name": "Bodywork",
+     "parts": [
+      {
+       "id": "EngineDoor",
+       "name": "Hood",
+       "icon": "Item_EngineDoor",
+       "condition": 49
+      },
+      {
+       "id": "TruckBed",
+       "name": "Trunk",
+       "icon": "Container_TruckBed",
+       "condition": 74
+      },
+      {
+       "id": "TrunkDoor",
+       "name": "Trunk Lid",
+       "icon": "Item_EngineDoor",
+       "condition": 72
+      },
+      {
+       "id": "Windshield",
+       "name": "Windshield",
+       "icon": "Item_CarWindshield",
+       "condition": 64
+      },
+      {
+       "id": "WindshieldRear",
+       "name": "Rear Windshield",
+       "icon": "Item_CarWindshield",
+       "condition": 91
+      }
+     ]
+    },
+    {
+     "id": "seat",
+     "name": "Seats",
+     "parts": [
+      {
+       "id": "SeatFrontLeft",
+       "name": "Driver's Seat",
+       "icon": "Item_CarSeat",
+       "condition": 83
+      },
+      {
+       "id": "SeatFrontRight",
+       "name": "Front Right Seat",
+       "icon": "Item_CarSeat",
+       "condition": 86
+      },
+      {
+       "id": "SeatRearLeft",
+       "name": "Rear Left Seat",
+       "icon": "Item_CarSeat",
+       "condition": 92
+      },
+      {
+       "id": "SeatRearRight",
+       "name": "Rear Right Seat",
+       "icon": "Item_CarSeat",
+       "condition": 90
+      }
+     ]
+    },
+    {
+     "id": "Other",
+     "name": "Other",
+     "parts": [
+      {
+       "id": "WindowFrontLeft",
+       "name": "Front Left Window",
+       "icon": "Item_SideWindow",
+       "condition": 80
+      },
+      {
+       "id": "WindowFrontRight",
+       "name": "Front Right Window",
+       "icon": "Item_SideWindow",
+       "condition": 55
+      },
+      {
+       "id": "WindowRearLeft",
+       "name": "Rear Left Window",
+       "icon": "Item_SideWindow",
+       "condition": 95
+      },
+      {
+       "id": "WindowRearRight",
+       "name": "Rear Right Window",
+       "icon": "Item_SideWindow",
+       "condition": 41
+      },
+      {
+       "id": "Radio",
+       "name": "Radio",
+       "icon": "Item_RadioRed",
+       "condition": 69
+      },
+      {
+       "id": "GloveBox",
+       "name": "Glove Box",
+       "icon": "Container_GloveCompartment",
+       "condition": 100
+      }
+     ]
+    }
+   ],
+   "picture": {
+    "base": "4door_base",
+    "parts": [
+     {
+      "id": "Engine",
+      "images": [
+       "4door_engine"
+      ],
+      "condition": 58,
+      "box": [
+       128,
+       48,
+       227,
+       106
+      ]
+     },
+     {
+      "id": "Battery",
+      "images": [
+       "4door_battery"
+      ],
+      "condition": 71,
+      "box": [
+       62,
+       64,
+       108,
+       99
+      ]
+     },
+     {
+      "id": "Muffler",
+      "images": [
+       "4door_muffler"
+      ],
+      "condition": 37,
+      "box": [
+       170,
+       489,
+       203,
+       557
+      ]
+     },
+     {
+      "id": "GasTank",
+      "images": [
+       "4door_gastank"
+      ],
+      "condition": 82,
+      "box": [
+       42,
+       499,
+       126,
+       552
+      ]
+     },
+     {
+      "id": "TireFrontLeft",
+      "images": [
+       "4door_wheel_front_left"
+      ],
+      "condition": 18,
+      "box": [
+       61,
+       184,
+       70,
+       242
+      ]
+     },
+     {
+      "id": "TireFrontRight",
+      "images": [
+       "4door_wheel_front_right"
+      ],
+      "condition": 54,
+      "box": [
+       194,
+       184,
+       203,
+       242
+      ]
+     },
+     {
+      "id": "TireRearLeft",
+      "images": [
+       "4door_wheel_rear_left"
+      ],
+      "condition": 61,
+      "box": [
+       61,
+       368,
+       70,
+       426
+      ]
+     },
+     {
+      "id": "TireRearRight",
+      "images": [
+       "4door_wheel_rear_right"
+      ],
+      "condition": 0,
+      "missing": true,
+      "box": [
+       194,
+       368,
+       203,
+       426
+      ]
+     },
+     {
+      "id": "BrakeFrontLeft",
+      "images": [
+       "4door_brake_front_left"
+      ],
+      "condition": 44,
+      "box": [
+       12,
+       216,
+       43,
+       244
+      ]
+     },
+     {
+      "id": "BrakeFrontRight",
+      "images": [
+       "4door_brake_front_right"
+      ],
+      "condition": 47,
+      "box": [
+       222,
+       216,
+       253,
+       244
+      ]
+     },
+     {
+      "id": "BrakeRearLeft",
+      "images": [
+       "4door_brake_rear_left"
+      ],
+      "condition": 62,
+      "box": [
+       12,
+       405,
+       43,
+       433
+      ]
+     },
+     {
+      "id": "BrakeRearRight",
+      "images": [
+       "4door_brake_rear_right"
+      ],
+      "condition": 0,
+      "missing": true,
+      "box": [
+       222,
+       405,
+       253,
+       433
+      ]
+     },
+     {
+      "id": "SuspensionFrontLeft",
+      "images": [
+       "4door_suspension_front_left"
+      ],
+      "condition": 70,
+      "box": [
+       11,
+       181,
+       49,
+       212
+      ]
+     },
+     {
+      "id": "SuspensionFrontRight",
+      "images": [
+       "4door_suspension_front_right"
+      ],
+      "condition": 68,
+      "box": [
+       218,
+       181,
+       254,
+       212
+      ]
+     },
+     {
+      "id": "SuspensionRearLeft",
+      "images": [
+       "4door_suspension_rear_left"
+      ],
+      "condition": 75,
+      "box": [
+       11,
+       368,
+       49,
+       399
+      ]
+     },
+     {
+      "id": "SuspensionRearRight",
+      "images": [
+       "4door_suspension_rear_right"
+      ],
+      "condition": 33,
+      "box": [
+       221,
+       368,
+       254,
+       399
+      ]
+     },
+     {
+      "id": "DoorFrontLeft",
+      "images": [
+       "4door_door_front_left"
+      ],
+      "condition": 77,
+      "box": [
+       65,
+       248,
+       77,
+       318
+      ]
+     },
+     {
+      "id": "DoorFrontRight",
+      "images": [
+       "4door_door_front_right"
+      ],
+      "condition": 79,
+      "box": [
+       187,
+       248,
+       199,
+       318
+      ]
+     },
+     {
+      "id": "DoorRearLeft",
+      "images": [
+       "4door_door_rear_left"
+      ],
+      "condition": 85,
+      "box": [
+       65,
+       319,
+       77,
+       380
+      ]
+     },
+     {
+      "id": "DoorRearRight",
+      "images": [
+       "4door_door_rear_right"
+      ],
+      "condition": 28,
+      "box": [
+       187,
+       319,
+       199,
+       380
+      ]
+     },
+     {
+      "id": "HeadlightLeft",
+      "images": [
+       "4door_headlight_left"
+      ],
+      "condition": 90
+     },
+     {
+      "id": "HeadlightRight",
+      "images": [
+       "4door_headlight_right"
+      ],
+      "condition": 12
+     },
+     {
+      "id": "EngineDoor",
+      "images": [
+       "4door_hood"
+      ],
+      "condition": 49,
+      "box": [
+       82,
+       144,
+       184,
+       226
+      ]
+     },
+     {
+      "id": "TruckBed",
+      "images": [
+       "4door_trunk"
+      ],
+      "condition": 74,
+      "box": [
+       84,
+       418,
+       182,
+       469
+      ]
+     },
+     {
+      "id": "Windshield",
+      "images": [
+       "4door_window_windshield"
+      ],
+      "condition": 64,
+      "box": [
+       79,
+       233,
+       180,
+       270
+      ]
+     },
+     {
+      "id": "WindshieldRear",
+      "images": [
+       "4door_window_rear_windshield"
+      ],
+      "condition": 91,
+      "box": [
+       86,
+       384,
+       177,
+       416
+      ]
+     },
+     {
+      "id": "WindowFrontLeft",
+      "images": [
+       "4door_window_front_left"
+      ],
+      "condition": 80,
+      "box": [
+       79,
+       273,
+       91,
+       320
+      ]
+     },
+     {
+      "id": "WindowFrontRight",
+      "images": [
+       "4door_window_front_right"
+      ],
+      "condition": 55,
+      "box": [
+       173,
+       273,
+       185,
+       320
+      ]
+     },
+     {
+      "id": "WindowRearLeft",
+      "images": [
+       "4door_window_rear_left"
+      ],
+      "condition": 95,
+      "box": [
+       79,
+       321,
+       91,
+       368
+      ]
+     },
+     {
+      "id": "WindowRearRight",
+      "images": [
+       "4door_window_rear_right"
+      ],
+      "condition": 41,
+      "box": [
+       173,
+       321,
+       185,
+       368
+      ]
+     }
+    ]
+   },
+   "results": 0
+  }
+ }
+}

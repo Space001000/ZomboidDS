@@ -10,7 +10,7 @@
    "name": "Wood Door (Poor)",
    "icon": "Build_DoorWood",
    "category": "Carpentry",
-   "seconds": 60,
+   "seconds": 6,
    "canBuild": true,
    "inputs": [
     {
